@@ -11,12 +11,12 @@ A health check is a cheap probe that something outside a service (Docker Compose
 
 The ai-tutor substrate has two health checks, described in [M03 — backend & data store](../curriculum/03-backend-and-data-store.md):
 
-- `pg_isready` on the `db` container. Compose uses it to hold back the API until Postgres accepts connections, so migrations don't fail on startup.
+- `pg_isready` on the `db` container. Compose uses it (`depends_on: condition: service_healthy`) to hold back the API until Postgres accepts connections, so migrations don't fail on startup. CI uses the same command for its Postgres service container.
 - `GET /health` on the API. It returns `{"status": "ok"}` and deliberately never touches the database: it's a liveness check.
 
 ## How it works
 
-- **Why liveness shouldn't check dependencies.** If `/health` queried Postgres, a 30-second database blip would make *every* API instance report unhealthy, and an orchestrator would restart them all. Restarting doesn't fix the database, and the restarted instances all reconnect at once just as it recovers. That makes the outage worse.
+- **Why liveness shouldn't check dependencies.** If `/health` queried Postgres, a 30-second database blip would make *every* API instance report unhealthy, and an orchestrator would restart them all. Restarting doesn't fix the database, and the restarted instances all reconnect at once just as it recovers. That makes the outage worse. So a liveness check should depend only on the process itself.
 - **Readiness is where dependency checks belong.** A `/ready` endpoint running `SELECT 1` is safe to fail, because the response is only "send traffic elsewhere for now." Add one when something (a deploy platform, a load balancer) actually consumes it.
 - **A dependency-free liveness check is easy to test.** It can be called in-process with no database running.
 - **Compose healthcheck knobs.** `interval` sets how often to probe, `timeout` how long one probe may take, and `retries` how many consecutive failures mark the container unhealthy. Until the first probe passes, its status is `starting`.

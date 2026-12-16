@@ -1,6 +1,8 @@
 # Data Guide
 
-The canonical list of every table and field in the system. In read-to-understand mode this describes the data of the system the curriculum explains; nothing is deployed. The `doc-writer` subagent adds a section whenever a module introduces a table. Entries marked **proposed** are illustrative shapes from a module whose design question is still open.
+The canonical list of every table and field in the system. In read-to-understand mode this describes the data of the system the curriculum explains; nothing is deployed. The `doc-writer` subagent adds a section whenever a module introduces or changes a table. Entries marked **proposed** are illustrative shapes from a module whose design question is still open.
+
+Schema changes are made only through Alembic migrations, never by hand (see [database migrations](../concepts/database-migrations.md)).
 
 ## Format for each entry
 
@@ -28,17 +30,19 @@ Added by: [module](../curriculum/<NN-slug>.md)
 
 ## Extension: `vector` (pgvector)
 
-Enabled by the first migration (`CREATE EXTENSION vector`). Adds the `vector(n)` column type, the `<->` / `<=>` / `<#>` distance operators, and HNSW / IVFFlat indexes. No table uses it at the v0.0 layer; the knowledge store adds the first embedding column.
+Enabled by the first migration (`CREATE EXTENSION IF NOT EXISTS vector`; its downgrade drops it). Requires a Postgres image that ships the extension files, such as `pgvector/pgvector:pg16`. Adds the `vector(n)` column type, the `<->` (L2) / `<=>` (cosine) / `<#>` (negative inner product) distance operators, and HNSW / IVFFlat indexes. No table uses it at the v0.0 layer; the knowledge store adds the first embedding column.
 
-Added by: [M03](../curriculum/03-backend-and-data-store.md)
+Added by: [M03](../curriculum/03-backend-and-data-store.md). Concept: [pgvector](../concepts/pgvector.md).
 
 ## alembic_version
 
-Purpose: Alembic's record of which migration the database is at.
+Purpose: Alembic's record of which migration the database is at, so `alembic upgrade head` applies only the missing migrations. Managed by Alembic; never edit it by hand except to repair a broken migration state.
 
 | Column | Type | Description |
 |---|---|---|
-| version_num | varchar(32), PK | Current head revision; a single row |
+| version_num | varchar(32), PK | Current head revision; exactly one row |
+
+Relationships: none.
 
 No application tables exist at this layer; later modules add them as new migrations.
 
