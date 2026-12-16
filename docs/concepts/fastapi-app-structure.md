@@ -2,20 +2,20 @@
 
 ## What it is
 
-FastAPI is a Python web framework built on ASGI (the async successor to WSGI) and Pydantic. You create an `app = FastAPI()` object, register route functions on it with decorators (`@app.get("/health")`), and an ASGI server (uvicorn) runs that object and turns HTTP requests into calls to your functions. FastAPI validates inputs and serializes outputs from the type hints on those functions.
+FastAPI is a Python web framework built on ASGI (the async successor to WSGI) and Pydantic. You create an `app = FastAPI()` object and register route functions on it with decorators (`@app.get("/health")`). An ASGI server (uvicorn) runs that object and turns each HTTP request into a call to one of your functions. FastAPI validates the inputs, and serializes what you return, based on the function's type hints.
 
 ## Why it matters here
 
-Every learner-facing capability (course creation, the Tutor chat, exercise submission) will be exposed as FastAPI routes. [PLAT-01](../features/PLAT-01-backend-skeleton.md) sets up the minimum: `backend/app/main.py` (the app and `/health`), `backend/app/config.py` (settings), and `backend/app/db.py` (engine and sessions).
+Every learner-facing capability in ai-tutor (creating a course, editing the outline, the Tutor chat, submitting an exercise) would be exposed as a FastAPI route, and the routes are the doorway into the shared Postgres database. [M03 — backend & data store](../curriculum/03-backend-and-data-store.md) traces one request through this structure.
 
 ## How it works
 
-- **App object and server.** `uvicorn app.main:app` means "import module `app.main` and serve the variable `app`." The Dockerfile runs it with `--host 0.0.0.0` so it accepts connections from outside the container.
-- **Routes.** A decorated function is a path operation. Return a dict or a Pydantic model and FastAPI turns it into JSON. The return type hint (`-> dict[str, str]`) also feeds the auto-generated OpenAPI docs at `/docs`.
-- **`def` vs `async def`.** FastAPI runs plain `def` endpoints in a threadpool so they don't block the event loop. That's why sync SQLAlchemy works fine here. `async def` endpoints run on the event loop itself and must never make blocking calls.
-- **Settings.** Configuration lives in one Pydantic `BaseSettings` class that reads env vars, cached with `@lru_cache` so it's built once. Code calls `get_settings()` instead of reading `os.environ` all over the place.
-- **Dependencies (coming soon).** FastAPI's `Depends(...)` injects per-request resources. The usual pattern, which later stories will add, is a `get_session()` dependency that yields a `SessionLocal()` and closes it when the request finishes. Tests can override it.
-- **Routers (coming soon).** As routes multiply, they move into `APIRouter` modules (for example `app/routes/courses.py`) that `main.py` includes, so `main.py` stays small.
+- **App object and server.** `uvicorn app.main:app` means "import module `app.main` and serve the variable `app`." Inside a container it's run with `--host 0.0.0.0` so it accepts connections from outside the container.
+- **Routes.** A decorated function is a *path operation*. Path and query parameters are parsed and validated from the type hints (`course_id: int`). Return a dict or a Pydantic model and it becomes JSON. A response model (`-> list[KnowledgeOut]`) also controls which fields leave the server, and it feeds the auto-generated OpenAPI docs at `/docs`.
+- **`def` vs `async def`.** FastAPI runs plain `def` endpoints in a threadpool, so blocking calls (sync SQLAlchemy, for example) don't stall the server. `async def` endpoints run on the event loop itself and must never block. Sync is the simpler starting point. Async matters once there are many long-lived concurrent connections, such as streaming Tutor responses.
+- **Settings.** Configuration lives in one pydantic-settings `BaseSettings` class that reads environment variables (`DATABASE_URL`). It's cached with `@lru_cache` behind a `get_settings()` function, so it's built once per process and code calls `get_settings()` instead of reading `os.environ` all over the place.
+- **Dependencies.** `Depends(get_session)` injects a per-request resource. The usual pattern is a generator that yields a SQLAlchemy session and closes it when the request finishes. Tests can override the dependency with a fake one.
+- **Routers.** As routes multiply, they move into `APIRouter` modules (for example `routes/courses.py`) that the main app includes, so the entry file stays small.
 - **Testing.** `fastapi.testclient.TestClient(app)` calls the app in-process over a fake transport. No server or port is needed.
 
 ## Further reading
@@ -23,3 +23,4 @@ Every learner-facing capability (course creation, the Tutor chat, exercise submi
 - FastAPI tutorial: https://fastapi.tiangolo.com/tutorial/
 - Concurrency and `async def` vs `def`: https://fastapi.tiangolo.com/async/
 - Settings with pydantic-settings: https://fastapi.tiangolo.com/advanced/settings/
+- Dependencies: https://fastapi.tiangolo.com/tutorial/dependencies/
