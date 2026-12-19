@@ -20,7 +20,7 @@ The architecture principle *"every workflow has a defined input and output so it
 
 [ADR 0001](../decisions/0001-agents-share-state-through-database.md) (shared state through the DB, not conversation passing) is what keeps these contracts *small*: a component's input is a defined slice of state, not "the whole transcript so far."
 
-The eval runner ([M17](../curriculum/17-eval-runner.md)) is generic over contracts. It can evaluate any component that has one, and it scores `schema_valid` before anything else.
+The eval runner ([M04](../curriculum/04-eval-runner.md)) is generic over contracts. It can evaluate any component that has one, and it scores `schema_valid` before anything else.
 
 ## How it works
 
@@ -33,7 +33,7 @@ Rejected alternative: evaluating only end to end. It's still useful as a final c
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md)
-- [M10 — Slide data contract](../curriculum/10-slide-data-contract.md)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md)
+- [M14 — Slide data contract](../curriculum/14-slide-data-contract.md)
 - [ADR 0001](../decisions/0001-agents-share-state-through-database.md)
 - "Design by contract" (Bertrand Meyer), the general software idea behind this

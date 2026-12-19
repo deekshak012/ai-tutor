@@ -10,8 +10,8 @@ Offline means: the inputs are known, the expected properties are written down, t
 
 ai-tutor does almost all of its expensive work ahead of the learner: planning, research, lesson building, review. Only the Tutor runs live. So almost every component can, and should, be evaluated offline before it ships:
 
-- The eval runner ([M17](../curriculum/17-eval-runner.md), QA-01) is the harness for every offline eval in the backlog.
-- The three test courses ([M18](../curriculum/18-test-courses-and-fact-checks.md), QA-02) are the main offline dataset.
+- The eval runner ([M04](../curriculum/04-eval-runner.md), QA-01) is the harness for every offline eval in the backlog.
+- The three test courses ([M05](../curriculum/05-test-courses-and-fact-checks.md), QA-02) are the main offline dataset.
 - Per-feature "Required eval" lines (PLAN-01 topic coverage, RES-01 claim support, RES-02 zero injections, LES-06 reviewer recall) are all offline evals.
 
 Online signals (the "thumbs up/down feeding evals" suggestion in the backlog) would come later and *feed* offline datasets with real failure cases.
@@ -29,7 +29,7 @@ Strengths: reproducible, comparable over time, cheap enough to run in CI, and ab
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md)
 - [Evals vs unit tests](evals-vs-unit-tests.md)
 - Langfuse documentation on datasets and experiments / dataset runs
 - Hamel Husain, "Your AI product needs evals" (blog post), a practitioner's case for offline evals

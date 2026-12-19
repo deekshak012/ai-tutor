@@ -8,7 +8,7 @@ Calling a model provider's API yourself, either over raw HTTP or through the pro
 
 ## Why it matters here
 
-[ADR 0003](../decisions/0003-no-agent-frameworks-at-first.md) requires every model call in ai-tutor to be written directly against provider APIs, inside the single [model gateway](gateway-pattern.md). The goal is to learn the mechanics frameworks hide. See [M01 — How the model gateway works](../curriculum/01-model-gateway.md), stage 2 ("Build the provider request"). The agent loops built on top of it (Tutor, Course Planner, Researcher) are hand-written for the same reason.
+[ADR 0003](../decisions/0003-no-agent-frameworks-at-first.md) requires every model call in ai-tutor to be written directly against provider APIs, inside the single [model gateway](gateway-pattern.md). The goal is to learn the mechanics frameworks hide. See [M02 — How the model gateway works](../curriculum/02-model-gateway.md), stage 2 ("Build the provider request"). The agent loops built on top of it (Tutor, Course Planner, Researcher) are hand-written for the same reason.
 
 ## How it works
 

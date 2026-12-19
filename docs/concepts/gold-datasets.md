@@ -6,7 +6,7 @@ A gold dataset (also called a "golden set" or reference set) is a small, careful
 
 ## Why it matters here
 
-The three test courses in QA-02 are ai-tutor's gold dataset ([M18](../curriculum/18-test-courses-and-fact-checks.md)). Several later evals depend on them: Course Planner topic coverage (PLAN-01, [M06](../curriculum/06-course-planner-agent.md)), Lesson Builder slide accuracy (LES-03, [M11](../curriculum/11-lesson-builder-workflow.md)), and claim support for grounding (RET-03, [M09](../curriculum/09-grounding-and-citations.md)). The [eval runner](../curriculum/17-eval-runner.md) runs them. A gold dataset is one kind of [eval dataset](eval-datasets.md).
+The three test courses in QA-02 are ai-tutor's gold dataset ([M05](../curriculum/05-test-courses-and-fact-checks.md)). Several later evals depend on them: Course Planner topic coverage (PLAN-01, [M09](../curriculum/09-course-planner-agent.md)), Lesson Builder slide accuracy (LES-03, [M16](../curriculum/16-lesson-builder-workflow.md)), and claim support for grounding (RET-03, [M13](../curriculum/13-grounding-and-citations.md)). The [eval runner](../curriculum/04-eval-runner.md) runs them. A gold dataset is one kind of [eval dataset](eval-datasets.md).
 
 ## How it works
 

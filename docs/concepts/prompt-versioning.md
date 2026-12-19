@@ -10,14 +10,14 @@ In Langfuse prompt management, a prompt has a **name**, numbered **versions**, a
 
 Every prompt-driven component (Course Planner, Researcher, Lesson Builder, Reviewer, Assessor, Tutor) will have prompts that keep getting revised. PLAT-03 requires that every gateway call records its prompt version. Without that, eval regressions (QA-01) and quality drops can't be traced back to a specific change.
 
-- Used in: [M02 — How tracing & observability work](../curriculum/02-tracing-and-observability.md) (PLAT-03)
+- Used in: [M03 — How tracing & observability work](../curriculum/03-tracing-and-observability.md) (PLAT-03)
 - Related: [offline evals](offline-evals.md) (comparing scores across prompt versions), and QA-03 (the judge's calibration prompt is version-tracked)
 
 ## How it works
 
 1. **Name** each prompt by component and purpose, for example `lesson_builder.generate_slides`.
 2. **Version immutably.** An edit creates version N+1. Version N stays exactly as it was.
-3. **Resolve at call time.** The caller (or a small prompt helper beside it) fetches the prompt by label or by pinned version, usually with a local cache, and fills in its variables. The model gateway only ever receives the rendered messages plus a `prompt_ref` label such as `name@version` ([M01](../curriculum/01-model-gateway.md)).
+3. **Resolve at call time.** The caller (or a small prompt helper beside it) fetches the prompt by label or by pinned version, usually with a local cache, and fills in its variables. The model gateway only ever receives the rendered messages plus a `prompt_ref` label such as `name@version` ([M02](../curriculum/02-model-gateway.md)).
 4. **Record the link** on the generation (prompt name and version), so every trace shows which version ran. The gateway does this from the `prompt_ref` it was given.
 5. **Compare and promote.** You run evals on the new version and compare scores, cost and latency with the current one. If it wins, you move the `production` label to it.
 

@@ -6,7 +6,7 @@ Recording, for every model call, how many tokens went in and came out, and conve
 
 ## Why it matters here
 
-PLAT-02's acceptance criteria require that "usage is recorded per call". The [model gateway](gateway-pattern.md) captures usage and computes cost for every call, tagged with `caller` and [tier](model-tiers.md). [PLAT-03 / M02](../curriculum/02-tracing-and-observability.md) also puts it on Langfuse traces ([observability and tracing](observability-and-tracing.md)). The v2.x roadmap item "cost optimization" ([release plan](../release-plan.md)) is impossible without this data. Whether usage is also stored in a Postgres table is an **open choice** laid out in [M01](../curriculum/01-model-gateway.md#where-the-data-lives).
+PLAT-02's acceptance criteria require that "usage is recorded per call". The [model gateway](gateway-pattern.md) captures usage and computes cost for every call, tagged with `caller` and [tier](model-tiers.md). [PLAT-03 / M03](../curriculum/03-tracing-and-observability.md) also puts it on Langfuse traces ([observability and tracing](observability-and-tracing.md)). The v2.x roadmap item "cost optimization" ([release plan](../release-plan.md)) is impossible without this data. Whether usage is also stored in a Postgres table is an **open choice** laid out in [M02](../curriculum/02-model-gateway.md#where-the-data-lives).
 
 ## How it works
 

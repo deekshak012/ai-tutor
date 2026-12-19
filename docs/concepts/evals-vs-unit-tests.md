@@ -19,7 +19,7 @@ In ServiceNow terms: ATF asserts that a record field equals a value after a flow
 The backlog draws the line explicitly: *"Model-dependent behavior stays with evals (QA-01), not unit tests."* In ai-tutor:
 
 - **Unit tests (pytest):** schema validation, context-packet assembly given fixed state (RET-02 is "deterministic given the same state"), the eval runner's own aggregation and gate math, gateway retry logic with a mocked provider.
-- **Evals (the runner, [M17](../curriculum/17-eval-runner.md)):** does the Planner cover the expected topics, are the Researcher's claims supported, does the Reviewer catch seeded errors.
+- **Evals (the runner, [M04](../curriculum/04-eval-runner.md)):** does the Planner cover the expected topics, are the Researcher's claims supported, does the Reviewer catch seeded errors.
 - **E2E (Playwright, M19):** does the UI flow work.
 
 M20 lays out the full three-way split.
@@ -38,6 +38,6 @@ The boundary is one rule: **if the same input should always give the same output
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md)
 - [M20 — Unit testing and the test split](../curriculum/20-unit-testing-and-the-test-split.md)
 - [Offline evals](offline-evals.md)

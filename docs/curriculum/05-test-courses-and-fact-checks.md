@@ -1,12 +1,12 @@
-# M18 — Test courses & fact checks
+# M05 — Test courses & fact checks
 
-Part 6 · Issue [#5](https://github.com/deekshak012/ai-tutor/issues/5) · ~4 min read · Read first: [M17](17-eval-runner.md) · Next: [M19 — E2E testing](19-e2e-testing-playwright.md)
+Part 1 · Issue [#5](https://github.com/deekshak012/ai-tutor/issues/5) · **Status: not built yet** · ~4 min read · Read first: [M04](04-eval-runner.md) · Next: [M06 — Frontend shell](06-frontend-shell.md)
 
 **In one line:** three hand-written test courses, each with inputs, the topics a good plan should cover, and true/false fact checks, that the eval runner scores components against.
 
 ## Why it exists
 
-The eval runner ([M17](17-eval-runner.md)) can run components and score them, but it needs something to score *against*. These three courses are that answer key. Almost every AI feature's eval uses them: the Course Planner (topic coverage), the Lesson Builder (accuracy) and grounding (whether cited claims are actually true).
+The eval runner ([M04](04-eval-runner.md)) can run components and score them, but it needs something to score *against*. These three courses are that answer key. Almost every AI feature's eval uses them: the Course Planner (topic coverage), the Lesson Builder (accuracy) and grounding (whether cited claims are actually true).
 
 ## What's in each course
 
@@ -56,8 +56,8 @@ Topic matching can't be plain string matching. A plan might say "Testing claims 
 
 ## Where data lives
 
-- Not in the product database, because learners never see this data. The proposal is data files in git, synced to a Langfuse dataset; where the source of truth lives is still open (see M17).
-- During the planner eval, the plan is saved through the normal path, most likely into a throwaway eval database (still undecided, see M17).
+- Not in the product database, because learners never see this data. The proposal is data files in git, synced to a Langfuse dataset; where the source of truth lives is still open (see M04).
+- During the planner eval, the plan is saved through the normal path, most likely into a throwaway eval database (still undecided, see M04).
 
 ## Example
 

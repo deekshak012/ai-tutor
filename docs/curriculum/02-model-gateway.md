@@ -1,6 +1,6 @@
-# M01 — The model gateway
+# M02 — The model gateway
 
-Part 1 · Issue [#2](https://github.com/deekshak012/ai-tutor/issues/2) · ~4 min read · Next: [M02 — Tracing](02-tracing-and-observability.md)
+Part 1 · Issue [#2](https://github.com/deekshak012/ai-tutor/issues/2) · **Status: not built yet** · ~4 min read · Read first: [M01](01-backend-and-data-store.md) · Next: [M03 — Tracing](03-tracing-and-observability.md)
 
 **In one line:** the gateway is the one module every AI model call goes through. Nothing else in the backend talks to a model provider directly.
 
@@ -11,7 +11,7 @@ Six components call models: three agents (Course Planner, Researcher, Tutor) and
 - **Model choice.** Callers ask for a *tier* (`strong`, `mid` or `fast`), not a specific model. One config maps tiers to models, so upgrading a model is a config change.
 - **Failures.** Each provider's own error types become a few gateway errors that mean the same thing whichever provider is used.
 - **Cost.** Every call records its tokens and cost, tagged with which component made it.
-- **Tracing.** Because every call passes through one place, adding Langfuse there traces the whole system ([M02](02-tracing-and-observability.md)).
+- **Tracing.** Because every call passes through one place, adding Langfuse there traces the whole system ([M03](03-tracing-and-observability.md)).
 
 Think of how ServiceNow owns the LLM connection so individual skills never call the provider themselves. The difference is that here we write that layer ourselves ([ADR 0003](../decisions/0003-no-agent-frameworks-at-first.md): no agent frameworks at first).
 
@@ -43,7 +43,7 @@ flowchart LR
 
 The same failure gets a different right answer per tier. The Tutor gives up within seconds and shows a "try again" message. The Lesson Builder can keep retrying for minutes, because nobody is waiting.
 
-**Embeddings go through the gateway too.** Turning text into vectors for meaning-based search ([M03](03-backend-and-data-store.md)) uses the same timeouts, retries, errors and cost tracking. It doesn't use tiers: there's one fixed embedding model, because every stored vector must come from the same model to be comparable.
+**Embeddings go through the gateway too.** Turning text into vectors for meaning-based search ([M01](01-backend-and-data-store.md)) uses the same timeouts, retries, errors and cost tracking. It doesn't use tiers: there's one fixed embedding model, because every stored vector must come from the same model to be comparable.
 
 ## What it does *not* do
 

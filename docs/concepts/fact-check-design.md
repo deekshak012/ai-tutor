@@ -6,7 +6,7 @@ A fact check is a single, self-contained claim with a known verdict (true or fal
 
 ## Why it matters here
 
-Each QA-02 test course has at least five fact checks ([M18](../curriculum/18-test-courses-and-fact-checks.md)). The Lesson Builder's slide-accuracy eval (LES-03, [M11](../curriculum/11-lesson-builder-workflow.md)) uses them to catch slides that state something wrong. The grounding claim-support eval (RET-03, [M09](../curriculum/09-grounding-and-citations.md)) uses them to catch claims that are faithfully cited but still incorrect.
+Each QA-02 test course has at least five fact checks ([M05](../curriculum/05-test-courses-and-fact-checks.md)). The Lesson Builder's slide-accuracy eval (LES-03, [M16](../curriculum/16-lesson-builder-workflow.md)) uses them to catch slides that state something wrong. The grounding claim-support eval (RET-03, [M13](../curriculum/13-grounding-and-citations.md)) uses them to catch claims that are faithfully cited but still incorrect.
 
 ## How it works
 

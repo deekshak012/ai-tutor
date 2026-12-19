@@ -6,7 +6,7 @@ Instead of installing an app's services by hand on your laptop, you run them in 
 
 ## Why it matters here
 
-ai-tutor needs a specific Postgres major version *with* the pgvector extension compiled for it. Installing that on macOS by hand is fiddly and drifts over time. With Compose, the `pgvector/pgvector:pg16` image runs the same way on a laptop and in CI, where the same image runs as a service container. [M03 — backend & data store](../curriculum/03-backend-and-data-store.md) walks through the two-container setup.
+ai-tutor needs a specific Postgres major version *with* the pgvector extension compiled for it. Installing that on macOS by hand is fiddly and drifts over time. With Compose, the `pgvector/pgvector:pg16` image runs the same way on a laptop and in CI, where the same image runs as a service container. [M01 — backend & data store](../curriculum/01-backend-and-data-store.md) walks through the two-container setup.
 
 ## How it works
 

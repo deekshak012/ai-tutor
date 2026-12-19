@@ -8,7 +8,7 @@ A subject profile describes what kind of material a subject or source mostly con
 
 - **Ingestion (v0.3):** each uploaded source gets a profile that guides parsing (OCR and equations, image regions, code blocks).
 - **Exercises and homework:** question types and submission formats follow the profile, for example "what do you see?" on visual material and worked problems on math.
-- **Evals (now):** the QA-02 test courses ([M18](../curriculum/18-test-courses-and-fact-checks.md)) were chosen to span profiles. *Intro Statistics* is math + text, *Reading financial statements* is text + tables/visual, and *Music theory* is notation + visual. A system tuned and tested on one profile can fail quietly on the others, so the gold set covers several from the start, before profiling is built.
+- **Evals (now):** the QA-02 test courses ([M05](../curriculum/05-test-courses-and-fact-checks.md)) were chosen to span profiles. *Intro Statistics* is math + text, *Reading financial statements* is text + tables/visual, and *Music theory* is notation + visual. A system tuned and tested on one profile can fail quietly on the others, so the gold set covers several from the start, before profiling is built.
 
 ## How it works
 

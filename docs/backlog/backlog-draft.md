@@ -1,18 +1,19 @@
 # ai-tutor backlog draft
 
-Status: **Read-to-understand mode.** This project builds nothing — each item is an explainer doc to read, not code to write. The former v0.0 + v0.1 features are now **curriculum modules M01–M20** (GitHub issues #1–#20, all `owner:agent`); see the ordered syllabus in [`docs/curriculum/README.md`](../curriculum/README.md). The later releases below (v0.2 → v2.x) remain a **topic reservoir**: they become further modules when Deeksha asks to add them. Every item is `owner:agent` now (Claude authors the explainer; Deeksha reads) — the `owner:deeksha`/build split below is legacy and no longer applies.
+Status: **Claude builds, Deeksha reads.** Claude builds every component; every item is `owner:agent` and Deeksha doesn't write code. The former v0.0 + v0.1 features are **modules M01–M20** (GitHub issues #1–#20); see the ordered syllabus in [`docs/curriculum/README.md`](../curriculum/README.md). The later releases below (v0.2 → v2.x) are the **topic reservoir**: they become further modules when Deeksha asks to add them. The `owner:deeksha`/build split below is legacy from the original plan and no longer applies.
 
-ID prefixes follow `.claude/skills/backlog-writer/SKILL.md`. (The owner reasons written per-feature below are legacy from the build-era plan and are retained only as a hint of which topics are deep dives vs light explainers.)
+ID prefixes follow `.claude/skills/backlog-writer/SKILL.md`. (The owner reasons written per-feature below are legacy and kept only as a hint of which topics are core ideas vs plumbing.)
 
 ## Definition of Done (every module)
 
-Each module ships one thing: its **explainer doc**, authored by `doc-writer` (`owner:agent`) at `docs/curriculum/NN-slug.md`, following `docs/templates/curriculum-module-template.md`:
+Each module ships, in one PR:
 
-- **What it is & why it exists**, **how it works step by step** (with a Mermaid diagram), **where the data lives**, **key concepts** (linked to `docs/concepts/`), **design decisions & rejected alternatives** (linked ADRs), **a worked example**, and a **"check your understanding"** section.
-- `reviewer` checks the explainer for accuracy against the architecture/data references (no code, no tests, no PRs).
-- Acceptance = a reader can explain the component end to end **without seeing code**.
+- **The component's code and tests**, built by Claude (`owner:agent`) on `feature/<ID>-<short-name>`; lint and tests pass in CI.
+- **Its explainer** at `docs/curriculum/NN-slug.md`, written by `doc-writer` from `docs/templates/curriculum-module-template.md`: a ~5-minute read covering what it is and why, how it works (one Mermaid diagram), where it lives in the code (links to the real files), where data lives, a short example, and three check-yourself questions. Marked **Status: built**.
+- `reviewer` checks the code against the issue and the explainer against the code.
+- Acceptance = Deeksha can explain the component end to end from the explainer and its links.
 
-Enforced by: CLAUDE.md read-to-understand rules, the feature issue template's Definition-of-Done block, and the `backlog-writer` skill.
+Enforced by: CLAUDE.md build-and-explain rules, the module issue template, and the `backlog-writer` skill.
 
 ## Summary
 
@@ -42,8 +43,9 @@ Enforced by: CLAUDE.md read-to-understand rules, the feature issue template's De
 
 **Owner split (proposed):** ~38 `owner:deeksha`, ~34 `owner:agent`. The core AI surface (agents, retrieval/grounding, knowledge store, learner model, evals, voice, judge calibration) lands with you; UI, ingestion plumbing, slide rendering, test tooling, and infra land with the agent.
 
-**Build order for the first two releases** (v0.0 → v0.1):
-PLAT-01 → PLAT-02 → PLAT-03, QA-01 → QA-02, then DEV-01, CRS-01 → CRS-02, PLAN-01 → PLAN-02, RES-01 → RES-02, LES-01 → LES-02 → LES-03 (uses RET-03), TUT-01 → TUT-02.
+**Build order for the first two releases** (v0.0 → v0.1) — module numbers M01–M20 follow this order, and each item only depends on items before it:
+PLAT-01 (M01) → PLAT-02 (M02) → PLAT-03 (M03) → QA-01 (M04) → QA-02 (M05) → DEV-01 (M06) → CRS-01 (M07) → CRS-02 (M08) → PLAN-01 (M09) → PLAN-02 (M10) → RES-02 (M11) → RES-01 (M12) → RET-03 (M13) → LES-01 (M14) → LES-02 (M15) → LES-03 (M16) → TUT-01 (M17) → TUT-02 (M18) → DEV-03 (M19) → DEV-04 (M20, optional).
+(Changed from the original line: RES-02 now comes before RES-01, because RES-01 depends on it, and RET-03, DEV-03 and DEV-04 are placed explicitly. DEV-03 and DEV-04 go at the end.)
 
 ---
 

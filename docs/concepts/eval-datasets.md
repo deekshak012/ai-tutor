@@ -7,16 +7,16 @@ An **eval dataset** is a versioned list of **items**. Each item has:
 - `input`: exactly what the target component receives (for the Course Planner: goal, context, include/skip topics),
 - `expected`: what you'll score against. This is rarely an exact output. More often it's a set of properties: expected topics, topics that must not appear (the skip topics), fact checks, a label,
 
-(The general names are `input` / `expected` / `metadata`. QA-02's test courses spell these out concretely as `inputs`, `expected_topics` and `fact_checks`; see [M18](../curriculum/18-test-courses-and-fact-checks.md).)
+(The general names are `input` / `expected` / `metadata`. QA-02's test courses spell these out concretely as `inputs`, `expected_topics` and `fact_checks`; see [M05](../curriculum/05-test-courses-and-fact-checks.md).)
 - `metadata`: tags for slicing results (subject profile, difficulty, when added, held-out or not).
 
 A dataset differs from test fixtures in that it's treated as a measuring instrument: changing it changes what the numbers mean.
 
 ## Why it matters here
 
-- QA-02's three test courses ([M18](../curriculum/18-test-courses-and-fact-checks.md)) are the backbone dataset across releases: Intro Statistics, Reading Financial Statements, Music Theory. They span math, text/visual, and notation/visual subject profiles.
+- QA-02's three test courses ([M05](../curriculum/05-test-courses-and-fact-checks.md)) are the backbone dataset across releases: Intro Statistics, Reading Financial Statements, Music Theory. They span math, text/visual, and notation/visual subject profiles.
 - Each "Required eval" in the backlog implies a dataset: injection payload pages (RES-02), hand-labeled sources (RES-03), labeled query sets (RET-01), seeded-error lessons (LES-06).
-- The eval runner ([M17](../curriculum/17-eval-runner.md)) loads a dataset, pins its version, and refuses to compare runs across versions.
+- The eval runner ([M04](../curriculum/04-eval-runner.md)) loads a dataset, pins its version, and refuses to compare runs across versions.
 
 ## How it works
 
@@ -34,6 +34,6 @@ Related: [gold datasets](gold-datasets.md) (hand-labeled ground truth) and [fact
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md)
-- [M18 — Test courses & fact checks](../curriculum/18-test-courses-and-fact-checks.md)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md)
+- [M05 — Test courses & fact checks](../curriculum/05-test-courses-and-fact-checks.md)
 - Langfuse documentation: datasets, dataset items, dataset runs

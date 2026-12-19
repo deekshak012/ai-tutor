@@ -9,7 +9,7 @@ Using a model as a **scorer**: a judge prompt gets the target's input, output, a
 - RES-01: "claims are supported by their cited source (judge or fact-check)."
 - RET-03 / LES-03: claim-support rate. RET-04: summary faithfulness. LES-06: off-goal detection.
 - Grading homework and exercises (EX-05, HW) is a judge with a rubric. QA-03 (v0.4) calibrates it against Deeksha's labels.
-- In the eval runner ([M17](../curriculum/17-eval-runner.md)) a judge is just another scorer behind the same interface, but it's a model call, so it goes through the gateway on its own tier with a versioned prompt.
+- In the eval runner ([M04](../curriculum/04-eval-runner.md)) a judge is just another scorer behind the same interface, but it's a model call, so it goes through the gateway on its own tier with a versioned prompt.
 
 ## How it works
 
@@ -27,7 +27,7 @@ Using a model as a **scorer**: a judge prompt gets the target's input, output, a
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md) (pointer forward to QA-03)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md) (pointer forward to QA-03)
 - Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023), on judge biases
 - Shankar et al., "Who Validates the Validators?" (2024), on aligning judges with human preferences
 - [Fact-check design](fact-check-design.md): the deterministic/hand-written alternative for factual claims

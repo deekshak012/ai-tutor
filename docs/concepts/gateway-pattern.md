@@ -6,7 +6,7 @@ An object or module that wraps access to an external system behind an interface 
 
 ## Why it matters here
 
-ai-tutor's model gateway (PLAT-02) is the single module every agent and workflow uses for model calls ([architecture overview](../architecture/overview.md), [M01](../curriculum/01-model-gateway.md)). Because it is the only path, tier selection ([model tiers](model-tiers.md)), [timeouts](timeouts.md), [retries](retries-and-backoff.md), typed errors, [cost accounting](token-and-cost-accounting.md), and tracing ([observability](observability-and-tracing.md)) are implemented once and hold everywhere. A lint/grep check enforces that nothing bypasses it.
+ai-tutor's model gateway (PLAT-02) is the single module every agent and workflow uses for model calls ([architecture overview](../architecture/overview.md), [M02](../curriculum/02-model-gateway.md)). Because it is the only path, tier selection ([model tiers](model-tiers.md)), [timeouts](timeouts.md), [retries](retries-and-backoff.md), typed errors, [cost accounting](token-and-cost-accounting.md), and tracing ([observability](observability-and-tracing.md)) are implemented once and hold everywhere. A lint/grep check enforces that nothing bypasses it.
 
 ## How it works
 
