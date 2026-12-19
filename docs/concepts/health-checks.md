@@ -9,7 +9,7 @@ A health check is a cheap probe that something outside a service (Docker Compose
 
 ## Why it matters here
 
-The ai-tutor substrate has two health checks, described in [M03 — backend & data store](../curriculum/03-backend-and-data-store.md):
+The ai-tutor substrate has two health checks, described in [M01 — backend & data store](../curriculum/01-backend-and-data-store.md):
 
 - `pg_isready` on the `db` container. Compose uses it (`depends_on: condition: service_healthy`) to hold back the API until Postgres accepts connections, so migrations don't fail on startup. CI uses the same command for its Postgres service container.
 - `GET /health` on the API. It returns `{"status": "ok"}` and deliberately never touches the database: it's a liveness check.

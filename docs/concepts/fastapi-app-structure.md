@@ -6,7 +6,7 @@ FastAPI is a Python web framework built on ASGI (the async successor to WSGI) an
 
 ## Why it matters here
 
-Every learner-facing capability in ai-tutor (creating a course, editing the outline, the Tutor chat, submitting an exercise) would be exposed as a FastAPI route, and the routes are the doorway into the shared Postgres database. [M03 — backend & data store](../curriculum/03-backend-and-data-store.md) traces one request through this structure.
+Every learner-facing capability in ai-tutor (creating a course, editing the outline, the Tutor chat, submitting an exercise) would be exposed as a FastAPI route, and the routes are the doorway into the shared Postgres database. [M01 — backend & data store](../curriculum/01-backend-and-data-store.md) traces one request through this structure.
 
 ## How it works
 

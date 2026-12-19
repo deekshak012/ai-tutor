@@ -2,7 +2,7 @@
 
 A generic, course-based AI tutor: slides, chat, voice, exercises, and homework feedback, adapting to how the learner performs. Full product spec: [docs/product-spec.md](docs/product-spec.md). Release plan: [docs/release-plan.md](docs/release-plan.md). Architecture: [docs/architecture/overview.md](docs/architecture/overview.md).
 
-> **Project mode: read-to-understand (no code is built).** This is a learning project for Deeksha to understand *how* a system like this works by reading short explainer docs — not to build it. Claude (`doc-writer`, always `owner:agent`) authors the explainers in `docs/curriculum/`; Deeksha reads them and answers the check-your-understanding questions. There is no application code, no `backend/`/`frontend/`, no branches or PRs for code, and no `owner:deeksha`. The tech stack and architecture below are the *subject matter* the explainers describe, not something being implemented here. Start at the syllabus: [docs/curriculum/README.md](docs/curriculum/README.md).
+> **Project mode: Claude builds, Deeksha reads.** Claude builds every component, all issues are `owner:agent`, and Deeksha does not write code. Each component ships with a short explainer in `docs/curriculum/` that links straight to the real code, so Deeksha can read it once the component is built and see where each piece lives. Start at the syllabus: [docs/curriculum/README.md](docs/curriculum/README.md).
 
 ## Architecture principles
 
@@ -15,8 +15,6 @@ A generic, course-based AI tutor: slides, chat, voice, exercises, and homework f
 
 ## Tech stack
 
-The stack the system is *designed around* — i.e. what the curriculum explainers describe. Nothing here is installed or built in this project.
-
 - Backend: Python, FastAPI
 - Database: Postgres + pgvector
 - Frontend: React + TypeScript (Vite)
@@ -28,21 +26,27 @@ The stack the system is *designed around* — i.e. what the curriculum explainer
 ## Repo layout
 
 ```
+backend/
+  app/                     FastAPI app (main.py, config.py, db.py; each component adds its module here)
+  migrations/              Alembic migrations
+  tests/                   pytest
+docker-compose.yml         api + Postgres/pgvector for local dev
+frontend/                  (not created yet) React + TypeScript
 docs/
   product-spec.md, release-plan.md
   architecture/overview.md
-  data/guide.md            reference: tables/fields of the system being explained
-  features/                (legacy) per-feature docs — superseded by curriculum/ in read-to-understand mode
+  data/guide.md            every table and field
+  features/                (legacy) per-feature docs — superseded by curriculum/
   releases/                (legacy) per-version overviews — superseded by curriculum parts
-  curriculum/              the read-to-understand syllabus: README.md + one explainer per module
+  curriculum/              the syllabus: README.md + one explainer per component, linking to its code
   concepts/                standalone concept explainers, linked from curriculum modules
   decisions/                ADRs
-  backlog/                 the curriculum backlog draft (module list)
+  backlog/                 backlog draft (module list)
   templates/                doc + concept + decision + release templates; curriculum-module template
 learning-log.md            personal notes, mine to edit, not touched by Claude after creation
 .claude/
   skills/                   backlog-writer (writes module issues), explain
-  agents/                   reviewer, doc-writer (authors the explainers)
+  agents/                   reviewer, doc-writer (writes the explainers)
   settings.json             hooks
 .github/
   ISSUE_TEMPLATE/feature.md
@@ -50,35 +54,42 @@ learning-log.md            personal notes, mine to edit, not touched by Claude a
   workflows/ci.yml
 ```
 
-There is no `backend/` or `frontend/` — no application code is written in this project.
-
 ## Coding conventions
 
-No application code is written here, so these are dormant. If an explainer includes a short illustrative Python snippet, keep it readable and idiomatic; otherwise these don't apply.
+- Python: ruff for lint and format, enforced by a post-edit hook (see Hooks below). Type hints throughout.
+- All model calls go through the one internal gateway module — never call provider SDKs directly from agent or workflow code.
+- Every agent/workflow has a documented input and output contract.
+- Follow existing patterns in the repo; don't introduce a new library or abstraction for something one file already does.
+- Keep code readable for someone learning from it: clear names and small modules, since Deeksha reads the code through the explainer's links.
 
-## Read-to-understand rules
+## Build-and-explain rules
 
-This project exists for Deeksha to **understand how a course-based AI tutor works by reading**, not to build one.
+This project exists for Deeksha to **understand how a course-based AI tutor works**, by reading explainers for components Claude has built.
 
-- Deeksha does not write code. Claude (`doc-writer`, `owner:agent`) authors a short explainer doc for each curriculum module; Deeksha reads it and answers the check-yourself questions.
-- Every module is a **quick read**: about 5 minutes (~500–800 words), plain language, no code blocks. It covers what the component is, why it exists, how it works (one small Mermaid diagram), where data lives, and a short example. Long, exhaustive explainers were tried and found too verbose.
-- Depth goes in the linked concept docs (`docs/concepts/`), not in the module. This applies to conceptually rich components too; there are no deep-dive modules.
-- `owner:deeksha` no longer exists; there are no build tasks, branches, or code PRs.
+- Claude builds every component (`owner:agent`). Deeksha doesn't write code and there is no `owner:deeksha`.
+- **The GitHub issue is the source of truth.** Build only what an open issue asks for, and nothing beyond it. Never write code under an issue whose deliverable says no code. If the work needs to go beyond or differ from the issue, stop and get the issue updated first (with Deeksha's approval); don't let the PR drift from it.
+- **Explanation in the same PR, always.** Every PR that adds or changes code also adds or updates the explainer covering that code, linking to the real files and functions (for example [backend/app/main.py](backend/app/main.py)). Never leave the explanation for a follow-up PR, and don't link to code that doesn't exist yet.
+- An explainer for a component that isn't built yet is marked **Status: not built yet** in its header. When the component is built, the explainer is updated to match what was actually built (not what was planned) and the status changes to **built**.
+- Every module is a **quick read**: about 5 minutes (~500–800 words), plain language, no code blocks. Point to code with links rather than pasting it. It covers what the component is, why it exists, how it works (one small Mermaid diagram), where it lives in the code, where data lives, and a short example. Long, exhaustive explainers were tried and found too verbose.
+- Depth goes in the linked concept docs (`docs/concepts/`), not in the module.
+- Modules are numbered in **build order** (M01, M02, …), which is also the reading order: each module depends only on modules before it.
 
 ## Workflow
 
-1. Plan the curriculum in chat.
-2. `backlog-writer` skill turns modules into GitHub issues (one per module, `owner:agent`, explainer-doc deliverable).
-3. Pick a module issue. `doc-writer` authors the explainer at `docs/curriculum/NN-slug.md`.
-4. `reviewer` checks the explainer for accuracy and that it matches the architecture/data references.
-5. Deeksha reads it, answers the check-your-understanding questions, and closes the issue.
+1. Plan in chat.
+2. `backlog-writer` skill turns a component into a GitHub issue (one per module, `owner:agent`; deliverable = code + explainer).
+3. Pick an open issue whose deliverable includes code. Claude implements exactly what it says on a branch named `feature/<ID>-<short-name>` (e.g. `feature/PLAT-02-model-gateway`), with tests.
+4. `doc-writer` writes or updates the explainer at `docs/curriculum/NN-slug.md` in the same PR, linking to the code.
+5. `reviewer` checks the code against the issue and the explainer against the code. Hooks and CI run lint, tests, docs-check, and evals.
+6. Deeksha merges, reads the explainer, answers the check-yourself questions, and closes the issue.
 
-Every module ships its explainer doc — that *is* the deliverable.
+Every PR that touches code ships its explanation in the same PR — no exceptions.
 
 ## Hooks
 
-- The `PostToolUse` ruff hook in `.claude/settings.json` is dormant (no `*.py` files are edited in this project). Harmless if left in place.
+- `PostToolUse` on `Edit`/`Write`, filtered to `*.py` files via the hook's `if` field: runs `ruff format` then `ruff check` on the touched file. Configured in `.claude/settings.json`. Non-blocking (`onFailure: continue`) — it won't stop an edit, and no test suites run on every edit.
+- Add the frontend equivalent (eslint/prettier or biome) once the frontend exists.
 
 ## Worktrees
 
-Not applicable in read-to-understand mode (no parallel build work).
+Not set up yet. Introduce once there are independent issues to run in parallel, with a setup script handling per-worktree env vars, ports, and databases.

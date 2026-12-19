@@ -1,6 +1,6 @@
-# M02 — Tracing & observability
+# M03 — Tracing & observability
 
-Part 1 · Issue [#3](https://github.com/deekshak012/ai-tutor/issues/3) · ~4 min read · Read first: [M01](01-model-gateway.md) · Next: [M03 — Backend & data store](03-backend-and-data-store.md)
+Part 1 · Issue [#3](https://github.com/deekshak012/ai-tutor/issues/3) · **Status: not built yet** · ~4 min read · Read first: [M02](02-model-gateway.md) · Next: [M04 — Eval runner](04-eval-runner.md)
 
 **In one line:** every model call is recorded in Langfuse with its prompt version, tier and model, token counts, cost and time taken, so afterwards you can see what the system did and why.
 
@@ -10,7 +10,7 @@ Most of ai-tutor's work happens in the background: the Course Planner, Researche
 
 It's like a flow's execution log in ServiceNow, but for LLM calls, with tokens, cost and prompt version on every step.
 
-Two later pieces depend on it. Evals ([M17](17-eval-runner.md)) attach their scores to traces, and cost optimisation needs the per-call cost and tier that traces record.
+Two later pieces depend on it. Evals ([M04](04-eval-runner.md)) attach their scores to traces, and cost optimisation needs the per-call cost and tier that traces record.
 
 ## The vocabulary
 

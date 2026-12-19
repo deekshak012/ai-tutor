@@ -6,7 +6,7 @@ An explicit upper bound on how long the caller waits for a request before giving
 
 ## Why it matters here
 
-Every call through the ai-tutor [model gateway](gateway-pattern.md) carries a timeout set by its [tier](model-tiers.md). The live Tutor has to start replying within about 1–2 s ([product spec](../product-spec.md)), while background workflows can wait much longer. See [M01](../curriculum/01-model-gateway.md), stage 4.
+Every call through the ai-tutor [model gateway](gateway-pattern.md) carries a timeout set by its [tier](model-tiers.md). The live Tutor has to start replying within about 1–2 s ([product spec](../product-spec.md)), while background workflows can wait much longer. See [M02](../curriculum/02-model-gateway.md), stage 4.
 
 ## How it works
 

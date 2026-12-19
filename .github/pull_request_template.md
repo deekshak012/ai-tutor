@@ -2,13 +2,13 @@
 
 Closes #
 
-<!-- Read-to-understand mode: the deliverable is an explainer doc, not code. -->
-
 ## Checklist
 
-- [ ] Explainer committed at `docs/curriculum/<NN>-<slug>.md` following the module template
+- [ ] Component built with tests; ruff and pytest pass
+- [ ] Explainer written or updated at `docs/curriculum/<NN>-<slug>.md`, marked **Status: built**
+- [ ] Explainer describes what was actually built and links to the real files (every link resolves)
 - [ ] Quick read (~500–800 words) with a Mermaid diagram and an example
-- [ ] Links any concepts to `docs/concepts/` (created if missing) and decisions to `docs/decisions/`
-- [ ] `reviewer` subagent run (accuracy against architecture/data/ADRs)
+- [ ] New tables added to `docs/data/guide.md`; concepts linked to `docs/concepts/` (created if missing)
+- [ ] `reviewer` subagent run (code vs issue, explainer vs code)
 
 ## Summary

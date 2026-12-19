@@ -1,40 +1,38 @@
-# ai-tutor curriculum — read to understand how it all works
+# ai-tutor curriculum — how it all works
 
-This is a **read-to-understand** project. Instead of building the AI tutor, we produce a sequenced set of short explainer docs — one per module, each about a 5-minute read — so you can understand how a course-based AI tutor works end to end. Claude (`doc-writer`, `owner:agent`) writes each explainer; you read it and answer the check-your-understanding questions. **No application code is written.**
+Claude builds each component of the AI tutor, and each one ships with a short explainer here — about a 5-minute read — that links straight to the real code. You read a module once its component is built and answer the check-yourself questions. You don't write code.
 
-Each module maps to a GitHub issue (the deliverable is the doc, committed here as `NN-slug.md`). Read in order — later modules assume earlier ones. 🔵 = core idea, ◻️ = plumbing/UI. Every module is a quick read; the linked concept docs hold the extra depth.
+Each module maps to a GitHub issue. The deliverable is the component's code plus its explainer (`NN-slug.md`), in the same PR. Modules are numbered in **build order**, which is also the reading order: each one only depends on modules before it. 🔵 = core idea, ◻️ = plumbing/UI. ✅ = built, so the explainer links to real code. Modules without ✅ aren't built yet: any explainer already written for them describes the plan, and gets updated to match the code once the component is built. Every module is a quick read; the linked concept docs hold the extra depth.
 
-## Part 1 — How the system is wired
-- 🔵 **M01** — How the model gateway works ([#2](https://github.com/deekshak012/ai-tutor/issues/2)) → `01-model-gateway.md`
-- ◻️ **M02** — How tracing & observability work ([#3](https://github.com/deekshak012/ai-tutor/issues/3)) → `02-tracing-and-observability.md`
-- ◻️ **M03** — How the backend & data store are assembled ([#1](https://github.com/deekshak012/ai-tutor/issues/1)) → `03-backend-and-data-store.md`
-- ◻️ **M04** — How the frontend shell is assembled ([#6](https://github.com/deekshak012/ai-tutor/issues/6)) → `04-frontend-shell.md`
+## Part 1 — Foundations (v0.0)
+- ◻️ ✅ **M01** — Backend & data store ([#1](https://github.com/deekshak012/ai-tutor/issues/1)) → `01-backend-and-data-store.md`
+- 🔵 **M02** — Model gateway ([#2](https://github.com/deekshak012/ai-tutor/issues/2)) → `02-model-gateway.md`
+- ◻️ **M03** — Tracing & observability ([#3](https://github.com/deekshak012/ai-tutor/issues/3)) → `03-tracing-and-observability.md`
+- 🔵 **M04** — Eval runner ([#4](https://github.com/deekshak012/ai-tutor/issues/4)) → `04-eval-runner.md`
+- ◻️ **M05** — Test courses & fact checks ([#5](https://github.com/deekshak012/ai-tutor/issues/5)) → `05-test-courses-and-fact-checks.md`
 
 ## Part 2 — Courses & planning
-- ◻️ **M05** — How a course is modeled ([#8](https://github.com/deekshak012/ai-tutor/issues/8)) → `05-course-model.md`
-- 🔵 **M06** — How the Course Planner agent works ([#10](https://github.com/deekshak012/ai-tutor/issues/10)) → `06-course-planner-agent.md`
+- ◻️ **M06** — Frontend shell ([#6](https://github.com/deekshak012/ai-tutor/issues/6)) → `06-frontend-shell.md`
+- ◻️ **M07** — Course data model + API ([#8](https://github.com/deekshak012/ai-tutor/issues/8)) → `07-course-model.md`
+- ◻️ **M08** — Course creation UI ([#9](https://github.com/deekshak012/ai-tutor/issues/9)) → `08-course-creation-flow.md`
+- 🔵 **M09** — Course Planner agent ([#10](https://github.com/deekshak012/ai-tutor/issues/10)) → `09-course-planner-agent.md`
+- ◻️ **M10** — Outline view/edit UI ([#11](https://github.com/deekshak012/ai-tutor/issues/11)) → `10-outline-view-edit.md`
 
-## Part 3 — Research, grounding & knowledge
-- 🔵 **M07** — How the Researcher agent works ([#13](https://github.com/deekshak012/ai-tutor/issues/13)) → `07-researcher-agent.md`
-- 🔵 **M08** — How prompt-injection defense (web-as-data) works ([#12](https://github.com/deekshak012/ai-tutor/issues/12)) → `08-prompt-injection-defense.md`
-- 🔵 **M09** — How grounding & citations work ([#14](https://github.com/deekshak012/ai-tutor/issues/14)) → `09-grounding-and-citations.md`
+## Part 3 — Research & grounding
+- 🔵 **M11** — Prompt-injection defense (web content as data) ([#12](https://github.com/deekshak012/ai-tutor/issues/12)) → `11-prompt-injection-defense.md`
+- 🔵 **M12** — Researcher agent ([#13](https://github.com/deekshak012/ai-tutor/issues/13)) → `12-researcher-agent.md`
+- 🔵 **M13** — Grounding & citations ([#14](https://github.com/deekshak012/ai-tutor/issues/14)) → `13-grounding-and-citations.md`
 
-## Part 4 — Lessons & the live tutor
-- ◻️ **M10** — How the slide data contract works ([#15](https://github.com/deekshak012/ai-tutor/issues/15)) → `10-slide-data-contract.md`
-- 🔵 **M11** — How the Lesson Builder workflow works ([#17](https://github.com/deekshak012/ai-tutor/issues/17)) → `11-lesson-builder-workflow.md`
-- ◻️ **M12** — How the slide renderer works ([#16](https://github.com/deekshak012/ai-tutor/issues/16)) → `12-slide-renderer.md`
-- 🔵 **M13** — How the live Tutor agent loop works ([#18](https://github.com/deekshak012/ai-tutor/issues/18)) → `13-tutor-agent-loop.md`
+## Part 4 — Lessons & the live Tutor
+- ◻️ **M14** — Slide data contract ([#15](https://github.com/deekshak012/ai-tutor/issues/15)) → `14-slide-data-contract.md`
+- ◻️ **M15** — Slide renderer ([#16](https://github.com/deekshak012/ai-tutor/issues/16)) → `15-slide-renderer.md`
+- 🔵 **M16** — Lesson Builder workflow ([#17](https://github.com/deekshak012/ai-tutor/issues/17)) → `16-lesson-builder-workflow.md`
+- 🔵 **M17** — Tutor agent loop ([#18](https://github.com/deekshak012/ai-tutor/issues/18)) → `17-tutor-agent-loop.md`
+- ◻️ **M18** — Slide + chat UI ([#19](https://github.com/deekshak012/ai-tutor/issues/19)) → `18-slide-chat-interface.md`
 
-## Part 5 — How the learner interacts (UIs)
-- ◻️ **M14** — How the course-creation flow works ([#9](https://github.com/deekshak012/ai-tutor/issues/9)) → `14-course-creation-flow.md`
-- ◻️ **M15** — How the outline view/edit works ([#11](https://github.com/deekshak012/ai-tutor/issues/11)) → `15-outline-view-edit.md`
-- ◻️ **M16** — How the slide + chat interface works ([#19](https://github.com/deekshak012/ai-tutor/issues/19)) → `16-slide-chat-interface.md`
-
-## Part 6 — Quality: evaluating & testing
-- 🔵 **M17** — How the eval runner works ([#4](https://github.com/deekshak012/ai-tutor/issues/4)) → `17-eval-runner.md`
-- ◻️ **M18** — How the test courses & fact checks work ([#5](https://github.com/deekshak012/ai-tutor/issues/5)) → `18-test-courses-and-fact-checks.md`
-- ◻️ **M19** — How E2E testing (Playwright) works ([#20](https://github.com/deekshak012/ai-tutor/issues/20)) → `19-e2e-testing-playwright.md`
-- ◻️ **M20** — How unit testing fits (unit-vs-eval-vs-E2E) ([#7](https://github.com/deekshak012/ai-tutor/issues/7)) → `20-unit-testing-and-the-test-split.md`
+## Part 5 — End-to-end testing
+- ◻️ **M19** — E2E browser tests (Playwright) ([#20](https://github.com/deekshak012/ai-tutor/issues/20)) → `19-e2e-testing-playwright.md`
+- ◻️ **M20** — Test-writer helper for unit tests (optional) ([#7](https://github.com/deekshak012/ai-tutor/issues/7)) → `20-unit-testing-and-the-test-split.md`
 
 ---
 

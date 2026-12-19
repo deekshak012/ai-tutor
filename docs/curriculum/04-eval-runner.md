@@ -1,6 +1,6 @@
-# M17 — The eval runner
+# M04 — The eval runner
 
-Part 6 · Issue [#4](https://github.com/deekshak012/ai-tutor/issues/4) · ~5 min read · Read first: [M01](01-model-gateway.md) · Next: [M18 — Test courses & fact checks](18-test-courses-and-fact-checks.md)
+Part 1 · Issue [#4](https://github.com/deekshak012/ai-tutor/issues/4) · **Status: not built yet** · ~5 min read · Read first: [M02](02-model-gateway.md), [M03](03-tracing-and-observability.md) · Next: [M05 — Test courses & fact checks](05-test-courses-and-fact-checks.md)
 
 **In one line:** the eval runner measures the quality of AI components by running them over a fixed set of test inputs, scoring the outputs, and failing CI if quality drops.
 
@@ -24,7 +24,7 @@ flowchart LR
     S -.-> L[(Langfuse)]
 ```
 
-1. **Load the dataset:** a versioned list of test items, each with an input and the expected answer. For example, a course goal plus the topics a good plan should cover ([M18](18-test-courses-and-fact-checks.md)).
+1. **Load the dataset:** a versioned list of test items, each with an input and the expected answer. For example, a course goal plus the topics a good plan should cover ([M05](05-test-courses-and-fact-checks.md)).
 2. **Run the component** on each item several times, because one run is just one sample. A component can be tested on its own because each one has a defined input and output ([ADR 0001](../decisions/0001-agents-share-state-through-database.md)).
 3. **Score each output.** Use code wherever possible: is the plan valid, what fraction of the expected topics does it cover, does it include a topic the learner asked to skip? Use an AI judge only where code can't decide, such as "does this source actually support this claim?"
 4. **Combine the scores** into averages, and also look at the worst single item, because an average can hide one broken course.

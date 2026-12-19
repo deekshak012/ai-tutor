@@ -14,9 +14,9 @@ For LLM applications, traces are the most useful of the three. A single model ca
 
 Most of ai-tutor's model work runs in the background, before the learner arrives (Course Planner, Researcher, Lesson Builder, Reviewer). Postgres only stores the results. Traces show how each result was produced, which makes them the main debugging tool. They are also what the eval runner and the cost work build on.
 
-- Used in: [M02 — How tracing & observability work](../curriculum/02-tracing-and-observability.md) (PLAT-03)
-- Builds on: [M01 — How the model gateway works](../curriculum/01-model-gateway.md) and the [gateway pattern](gateway-pattern.md)
-- Feeds: [offline evals](offline-evals.md) (QA-01, [M17](../curriculum/17-eval-runner.md)), and the OPT-01/02 cost and routing work
+- Used in: [M03 — How tracing & observability work](../curriculum/03-tracing-and-observability.md) (PLAT-03)
+- Builds on: [M02 — How the model gateway works](../curriculum/02-model-gateway.md) and the [gateway pattern](gateway-pattern.md)
+- Feeds: [offline evals](offline-evals.md) (QA-01, [M04](../curriculum/04-eval-runner.md)), and the OPT-01/02 cost and routing work
 
 ## How it works
 

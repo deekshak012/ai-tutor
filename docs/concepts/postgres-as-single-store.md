@@ -11,7 +11,7 @@ Two architecture principles depend on it:
 - **Agents share state through the database** ([ADR 0001](../decisions/0001-agents-share-state-through-database.md)). The Researcher writes findings, the Lesson Builder reads them hours later, the Reviewer writes its verdicts, and the Tutor reads the finished lessons. The database is the only channel between these components, so it has to hold every kind of state they exchange.
 - **The knowledge store doubles as a cache.** Before researching a concept, the system checks whether verified material already exists. The store row (content, concept tags, source type, verification status, date gathered, embedding) *is* the cache entry. No separate cache layer is needed.
 
-[M03 — backend & data store](../curriculum/03-backend-and-data-store.md) shows the substrate. Later modules add the tables.
+[M01 — backend & data store](../curriculum/01-backend-and-data-store.md) shows the substrate. Later modules add the tables.
 
 ## How it works
 

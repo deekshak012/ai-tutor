@@ -1,6 +1,6 @@
 # Release Plan
 
-> **Note (read-to-understand mode):** this project no longer builds the releases below — they're kept as the **topic map** for the curriculum. The "releases" group topics into reading parts; the actual deliverables are explainer docs in `docs/curriculum/` (see its README for the module syllabus). v0.0 + v0.1 are already modules M01–M20.
+> **Note:** Claude builds the releases below, component by component (all `owner:agent`). Each component ships with a short explainer in `docs/curriculum/` that links to its code (see its README for the module syllabus). v0.0 + v0.1 are modules M01–M20.
 
 Evals and tracing run through every release.
 

@@ -6,7 +6,7 @@ A migration is a small, versioned script that moves a database schema from one s
 
 ## Why it matters here
 
-The ai-tutor schema grows with every release: courses and plans, knowledge store rows with embeddings, lessons, learner-model statistics. Each feature adds its tables as a new migration on top of the previous one. The first migration in the substrate just enables the [pgvector](pgvector.md) extension. See [M03 — backend & data store](../curriculum/03-backend-and-data-store.md).
+The ai-tutor schema grows with every release: courses and plans, knowledge store rows with embeddings, lessons, learner-model statistics. Each feature adds its tables as a new migration on top of the previous one. The first migration in the substrate just enables the [pgvector](pgvector.md) extension. See [M01 — backend & data store](../curriculum/01-backend-and-data-store.md).
 
 ## How it works
 

@@ -1,12 +1,13 @@
 # M<NN> — <Component name>
 
-Part <N> · Issue [#<n>](https://github.com/deekshak012/ai-tutor/issues/<n>) · ~<N> min read · Read first: <module link, if any> · Next: <module link>
+Part <N> · Issue [#<n>](https://github.com/deekshak012/ai-tutor/issues/<n>) · **Status: built** (or **not built yet**) · ~<N> min read · Read first: <module link, if any> · Next: <module link>
 
 **In one line:** <what it is, in plain words>.
 
 <!--
 Quick read: aim for ~500–800 words (about 5 minutes). Plain language, no code blocks.
 Explain what it is and what's going on; push detail into the linked concept docs instead.
+Write it in the same PR as the code, and describe what was actually built.
 Sections marked (optional) can be dropped when they don't add anything.
 -->
 
@@ -21,6 +22,13 @@ One small Mermaid diagram, then up to ~6 numbered, plain-language steps.
 ```mermaid
 flowchart LR
 ```
+
+## Where it lives in the code
+
+<!-- Only once built. Links, not pasted code. Leave this section out while the status is "not built yet". -->
+
+- [backend/app/<file>.py](../../backend/app/<file>.py) — what this file does, in a few words. Link the key function or class by line: [`<name>`](../../backend/app/<file>.py#L<line>).
+- [backend/tests/<test_file>.py](../../backend/tests/<test_file>.py) — what the tests check.
 
 ## What it does *not* do (optional)
 

@@ -6,7 +6,7 @@ Automatically repeating a failed request when the failure is likely **transient*
 
 ## Why it matters here
 
-Model provider APIs fail transiently all the time: rate limits (429), overload, 5xx errors, dropped connections. The [model gateway](gateway-pattern.md) owns one retry policy for every model call in ai-tutor and turns whatever is left after retrying into a typed exception the caller can act on. See [M01](../curriculum/01-model-gateway.md), stage 6 and the worked example.
+Model provider APIs fail transiently all the time: rate limits (429), overload, 5xx errors, dropped connections. The [model gateway](gateway-pattern.md) owns one retry policy for every model call in ai-tutor and turns whatever is left after retrying into a typed exception the caller can act on. See [M02](../curriculum/02-model-gateway.md), stage 6 and the worked example.
 
 ## How it works
 

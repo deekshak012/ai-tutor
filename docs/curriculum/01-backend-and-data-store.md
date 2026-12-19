@@ -1,6 +1,6 @@
-# M03 — Backend & data store
+# M01 — Backend & data store
 
-Part 1 · Issue [#1](https://github.com/deekshak012/ai-tutor/issues/1) · ~4 min read · Next: [M04 — Frontend shell](04-frontend-shell.md)
+Part 1 · Issue [#1](https://github.com/deekshak012/ai-tutor/issues/1) · **Status: built** · ~5 min read · Next: [M02 — Model gateway](02-model-gateway.md)
 
 **In one line:** a FastAPI web app plus one Postgres database with the pgvector extension, started together by Docker Compose. Every other component sits on this foundation.
 
@@ -38,6 +38,16 @@ flowchart LR
 
 The `/health` endpoint answers "I'm alive" without touching the database. That way a short database outage doesn't cause every API instance to be restarted.
 
+## Where it lives in the code
+
+- [docker-compose.yml](../../docker-compose.yml): starts the `db` and `api` containers. The `healthcheck` on `db` and `condition: service_healthy` on `api` are the "wait until Postgres is ready" step.
+- [backend/Dockerfile](../../backend/Dockerfile): builds the `api` image. Its [last line](../../backend/Dockerfile#L14) runs the migrations and then starts the web server, in that order.
+- [backend/app/main.py](../../backend/app/main.py): the FastAPI app and the [`/health` route](../../backend/app/main.py#L6). That's the only route so far.
+- [backend/app/config.py](../../backend/app/config.py): settings such as the database URL, read from environment variables or a `.env` file.
+- [backend/app/db.py](../../backend/app/db.py): the database connection ([`make_engine`](../../backend/app/db.py#L11)) and [`SessionLocal`](../../backend/app/db.py#L16), which hands out a session per request. No route uses it yet; the first routes that need data will.
+- [backend/migrations/versions/0001_enable_pgvector.py](../../backend/migrations/versions/0001_enable_pgvector.py): the first migration. All it does is switch on the `vector` extension.
+- [backend/tests/](../../backend/tests/): [test_health.py](../../backend/tests/test_health.py) checks `/health`, and [test_migrations.py](../../backend/tests/test_migrations.py) runs the migrations against a real database.
+
 ## Where data lives
 
 - At this layer there are no application tables yet. There's only the `vector` extension and Alembic's `alembic_version` table, which records which migrations have run.
@@ -54,7 +64,7 @@ The knowledge store also doubles as a cache: the system checks it before researc
 
 A learner in course 42 asks the Tutor a free-form question about p-values.
 
-1. The Tutor asks the gateway to turn the question into an embedding ([M01](01-model-gateway.md)).
+1. The Tutor asks the gateway to turn the question into an embedding ([M02](02-model-gateway.md)).
 2. It runs one query: rows for course 42 that aren't unverified, ordered by closeness in meaning, top 5.
 
 The ordinary filters and the vector search happen in one query, in the same database that holds the courses and lessons.

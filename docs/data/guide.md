@@ -1,6 +1,6 @@
 # Data Guide
 
-The canonical list of every table and field in the system. In read-to-understand mode this describes the data of the system the curriculum explains; nothing is deployed. The `doc-writer` subagent adds a section whenever a module introduces or changes a table. Entries marked **proposed** are illustrative shapes from a module whose design question is still open.
+The canonical list of every table and field in the system. The `doc-writer` subagent adds a section whenever a built component introduces or changes a table, in the same PR as its migration. Entries marked **proposed** are planned shapes for components that aren't built yet, or whose design question is still open.
 
 Schema changes are made only through Alembic migrations, never by hand (see [database migrations](../concepts/database-migrations.md)).
 
@@ -24,15 +24,15 @@ Added by: [module](../curriculum/<NN-slug>.md)
 
 | Store | Holds | Explained in |
 |---|---|---|
-| Postgres (+ pgvector) | Product state: courses, plans, lessons, knowledge store, learner model — the shared state agents read and write ([ADR 0001](../decisions/0001-agents-share-state-through-database.md)) | [M03](../curriculum/03-backend-and-data-store.md) |
-| Langfuse | Operational history: traces, spans/generations, eval dataset runs and scores, and a synced copy of the eval datasets. Prompt versions live here *if* Langfuse prompt management is chosen; the alternative is prompts in git with the version recorded on each trace (open: [M02](../curriculum/02-tracing-and-observability.md) open question 1). No Postgres tables for any of these. | [M02](../curriculum/02-tracing-and-observability.md), [M17](../curriculum/17-eval-runner.md) |
-| Git (repo files) | Gold eval data: the three test courses with expected topics and fact checks. Proposed: git-first, mirrored to Langfuse (open; see [M17](../curriculum/17-eval-runner.md) open question 1). | [M18](../curriculum/18-test-courses-and-fact-checks.md) |
+| Postgres (+ pgvector) | Product state: courses, plans, lessons, knowledge store, learner model — the shared state agents read and write ([ADR 0001](../decisions/0001-agents-share-state-through-database.md)) | [M01](../curriculum/01-backend-and-data-store.md) |
+| Langfuse | Operational history: traces, spans/generations, eval dataset runs and scores, and a synced copy of the eval datasets. Prompt versions live here *if* Langfuse prompt management is chosen; the alternative is prompts in git with the version recorded on each trace (open: [M03](../curriculum/03-tracing-and-observability.md) open question 1). No Postgres tables for any of these. | [M03](../curriculum/03-tracing-and-observability.md), [M04](../curriculum/04-eval-runner.md) |
+| Git (repo files) | Gold eval data: the three test courses with expected topics and fact checks. Proposed: git-first, mirrored to Langfuse (open; see [M04](../curriculum/04-eval-runner.md) open question 1). | [M05](../curriculum/05-test-courses-and-fact-checks.md) |
 
 ## Extension: `vector` (pgvector)
 
 Enabled by the first migration (`CREATE EXTENSION IF NOT EXISTS vector`; its downgrade drops it). Requires a Postgres image that ships the extension files, such as `pgvector/pgvector:pg16`. Adds the `vector(n)` column type, the `<->` (L2) / `<=>` (cosine) / `<#>` (negative inner product) distance operators, and HNSW / IVFFlat indexes. No table uses it at the v0.0 layer; the knowledge store adds the first embedding column.
 
-Added by: [M03](../curriculum/03-backend-and-data-store.md). Concept: [pgvector](../concepts/pgvector.md).
+Added by: [M01](../curriculum/01-backend-and-data-store.md). Concept: [pgvector](../concepts/pgvector.md).
 
 ## alembic_version
 
@@ -46,11 +46,11 @@ Relationships: none.
 
 No application tables exist at this layer; later modules add them as new migrations.
 
-Added by: [M03](../curriculum/03-backend-and-data-store.md)
+Added by: [M01](../curriculum/01-backend-and-data-store.md)
 
 ## model_calls (proposed)
 
-Purpose: one row per logical gateway call, an app-queryable usage and cost ledger alongside the full trace in Langfuse. **Proposed** — only exists if M01's open question "where is per-call usage stored?" is answered with "Postgres table + Langfuse".
+Purpose: one row per logical gateway call, an app-queryable usage and cost ledger alongside the full trace in Langfuse. **Proposed** — only exists if M02's open question "where is per-call usage stored?" is answered with "Postgres table + Langfuse".
 
 | Column | Type | Description |
 |---|---|---|
@@ -67,4 +67,4 @@ Purpose: one row per logical gateway call, an app-queryable usage and cost ledge
 | outcome | text | `ok` or the typed exception class name |
 | trace_id | text, null | Link to the Langfuse trace |
 
-Added by: [M01](../curriculum/01-model-gateway.md)
+Added by: [M02](../curriculum/02-model-gateway.md)

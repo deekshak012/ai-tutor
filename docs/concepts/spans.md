@@ -14,7 +14,7 @@ Langfuse uses the general term **observation** for anything recorded under a tra
 
 Each ai-tutor gateway call is recorded as a generation. When an agent loop makes several calls, those generations sit side by side under one trace, so you can see which step was slow or expensive.
 
-- Used in: [M02 — How tracing & observability work](../curriculum/02-tracing-and-observability.md) (PLAT-03)
+- Used in: [M03 — How tracing & observability work](../curriculum/03-tracing-and-observability.md) (PLAT-03)
 - Related: [token and cost accounting](token-and-cost-accounting.md), [model tiers](model-tiers.md)
 
 ## How it works

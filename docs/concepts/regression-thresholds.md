@@ -10,7 +10,7 @@ A **regression threshold** is the rule that turns eval scores into pass or fail.
 
 ## Why it matters here
 
-QA-01's acceptance criterion is that the runner *"exits non-zero on regression below a threshold"*, and nearly every "Required eval" in the backlog ends with "above a threshold." The thresholds are what make an eval act as a CI gate instead of a dashboard. See the worked example in [M17](../curriculum/17-eval-runner.md).
+QA-01's acceptance criterion is that the runner *"exits non-zero on regression below a threshold"*, and nearly every "Required eval" in the backlog ends with "above a threshold." The thresholds are what make an eval act as a CI gate instead of a dashboard. See the worked example in [M04](../curriculum/04-eval-runner.md).
 
 ## How it works
 
@@ -31,6 +31,6 @@ QA-01's acceptance criterion is that the runner *"exits non-zero on regression b
 
 ## Further reading
 
-- [M17 — How the eval runner works](../curriculum/17-eval-runner.md)
+- [M04 — How the eval runner works](../curriculum/04-eval-runner.md)
 - [Offline evals](offline-evals.md), [Eval datasets](eval-datasets.md)
 - Anthropic, "A statistical approach to model evaluations" (2024), on standard errors and paired differences in evals
