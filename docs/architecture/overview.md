@@ -95,9 +95,12 @@ flowchart LR
 
     API -- "SQLAlchemy + psycopg 3<br/>DATABASE_URL=...@db:5432" --> PG
     PG -. "pg_isready healthy gates api start" .-> API
+    API -- "model calls (gateway)" --> Anthropic["Anthropic API"]
+    API -. "traces, in the background<br/>(only if Langfuse keys are set)" .-> LF["Langfuse"]
 ```
 
-- Configuration comes from environment variables (`DATABASE_URL`, `ENVIRONMENT`) read by `app/config.py`.
+- Configuration comes from environment variables read by `app/config.py`: `DATABASE_URL`, `ENVIRONMENT`, `ANTHROPIC_API_KEY`, and the optional `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`.
+- Tracing is a cross-cut owned by the model gateway: every model call becomes one Langfuse generation ([M03](../curriculum/03-tracing-and-observability.md)).
 - Schema changes go through Alembic migrations. For local dev they run when the API container starts. PLAT-04 will move them to a deploy step.
 - `/health` is a liveness probe only. It doesn't check the database.
 - CI runs the same `pgvector/pgvector:pg16` image as a service container, so the migration tests run against real Postgres.

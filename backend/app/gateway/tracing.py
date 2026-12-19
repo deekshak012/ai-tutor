@@ -59,16 +59,18 @@ class LangfuseCallSpan:
             "stop_reason": record.stop_reason,
             "request_id": record.request_id,
         }
-        self._generation.update(
-            model=record.model,
-            usage_details={"input": record.input_tokens, "output": record.output_tokens},
-            # Our own price table's figure, so Langfuse doesn't need prices of its own.
-            cost_details={"total": record.cost_usd},
-            metadata={key: value for key, value in metadata.items() if value is not None},
-        )
-        if record.outcome != "ok":
-            self._generation.update(level="ERROR", status_message=record.error)
-        self._generation.end()
+        try:
+            self._generation.update(
+                model=record.model,
+                usage_details={"input": record.input_tokens, "output": record.output_tokens},
+                # Our own price table's figure, so Langfuse doesn't need prices of its own.
+                cost_details={"total": record.cost_usd},
+                metadata={key: value for key, value in metadata.items() if value is not None},
+            )
+            if record.outcome != "ok":
+                self._generation.update(level="ERROR", status_message=record.error)
+        finally:
+            self._generation.end()  # always end it, or the trace is never sent
 
 
 def langfuse_tracer_from_settings(settings: Settings) -> LangfuseTracer | None:
@@ -76,9 +78,14 @@ def langfuse_tracer_from_settings(settings: Settings) -> LangfuseTracer | None:
     if not (settings.langfuse_public_key and settings.langfuse_secret_key):
         logger.info("LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY not set: model calls are not traced")
         return None
-    client = Langfuse(
-        public_key=settings.langfuse_public_key,
-        secret_key=settings.langfuse_secret_key,
-        base_url=settings.langfuse_base_url,  # None means Langfuse Cloud
-    )
+    try:
+        client = Langfuse(
+            public_key=settings.langfuse_public_key,
+            secret_key=settings.langfuse_secret_key,
+            base_url=settings.langfuse_base_url,  # None means Langfuse Cloud, EU region
+        )
+    except Exception:
+        # e.g. a malformed LANGFUSE_* setting. Tracing must never stop model calls.
+        logger.exception("could not set up Langfuse: model calls are not traced")
+        return None
     return LangfuseTracer(client)

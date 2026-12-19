@@ -224,3 +224,17 @@ def test_tracing_is_on_with_langfuse_keys() -> None:
 
     assert isinstance(tracer, LangfuseTracer)
     tracer.client.shutdown()
+
+
+def test_a_langfuse_setup_failure_turns_tracing_off_instead_of_breaking_calls(
+    monkeypatch, caplog
+) -> None:
+    monkeypatch.setenv("LANGFUSE_TIMEOUT", "")  # the SDK can't parse this, so setup raises
+    settings = Settings(
+        _env_file=None,
+        langfuse_public_key=f"pk-lf-test-{uuid.uuid4()}",
+        langfuse_secret_key="sk-lf-test",
+    )
+
+    assert langfuse_tracer_from_settings(settings) is None
+    assert "could not set up Langfuse" in caplog.text
