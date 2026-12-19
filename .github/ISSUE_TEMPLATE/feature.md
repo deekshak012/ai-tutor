@@ -15,16 +15,13 @@ labels: type:feature, owner:agent
 <!-- One or two sentences on what the reader will be able to explain afterward -->
 
 ## The explainer must cover
-- [ ] What it is & why it exists
-- [ ] How it works, step by step — with a Mermaid data-flow or sequence diagram
-- [ ] Where the data lives (tables/fields/stores, or "none")
-- [ ] Key concepts (linked to `docs/concepts/`)
-- [ ] Design decisions & rejected alternatives (linked ADRs)
-- [ ] A worked example
-- [ ] A "check your understanding" section (3–5 questions + a thought experiment)
-
-## Depth
-<!-- deep dive | light -->
+Quick read: about 5 minutes (~500–800 words), plain language, no code.
+- [ ] One-line summary and why it exists
+- [ ] How it works — one small Mermaid diagram plus a few plain steps
+- [ ] Where data lives (stores/tables, or "none")
+- [ ] A short example
+- [ ] Three check-yourself questions
+- [ ] Links to concept docs in `docs/concepts/` for depth
 
 ## Deliverable
 `docs/curriculum/<NN>-<slug>.md`, authored by `doc-writer` (**owner:agent**). No code.
@@ -34,6 +31,6 @@ labels: type:feature, owner:agent
 
 ## Acceptance
 - [ ] Explainer committed at `docs/curriculum/<NN>-<slug>.md` following `docs/templates/curriculum-module-template.md`
-- [ ] Includes a Mermaid diagram and a worked example
+- [ ] Quick read (~500–800 words) with a Mermaid diagram and an example
 - [ ] `reviewer` confirms it is accurate against the architecture/data references
 - [ ] A reader can explain the component end to end **without seeing code**

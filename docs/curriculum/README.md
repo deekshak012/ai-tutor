@@ -1,8 +1,8 @@
 # ai-tutor curriculum — read to understand how it all works
 
-This is a **read-to-understand** project. Instead of building the AI tutor, we produce a sequenced set of detailed explainer docs — one per module — so you can understand how a course-based AI tutor works end to end. Claude (`doc-writer`, `owner:agent`) writes each explainer; you read it and answer the check-your-understanding questions. **No application code is written.**
+This is a **read-to-understand** project. Instead of building the AI tutor, we produce a sequenced set of short explainer docs — one per module, each about a 5-minute read — so you can understand how a course-based AI tutor works end to end. Claude (`doc-writer`, `owner:agent`) writes each explainer; you read it and answer the check-your-understanding questions. **No application code is written.**
 
-Each module maps to a GitHub issue (the deliverable is the doc, committed here as `NN-slug.md`). Read in order — later modules assume earlier ones. 🔵 = deep dive, ◻️ = light explainer.
+Each module maps to a GitHub issue (the deliverable is the doc, committed here as `NN-slug.md`). Read in order — later modules assume earlier ones. 🔵 = core idea, ◻️ = plumbing/UI. Every module is a quick read; the linked concept docs hold the extra depth.
 
 ## Part 1 — How the system is wired
 - 🔵 **M01** — How the model gateway works ([#2](https://github.com/deekshak012/ai-tutor/issues/2)) → `01-model-gateway.md`
