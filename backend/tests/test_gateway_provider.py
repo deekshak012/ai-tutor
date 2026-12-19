@@ -94,6 +94,8 @@ def test_no_system_prompt_is_sent_when_none_is_given() -> None:
         (401, "authentication_error", ModelAccessError),
         (403, "permission_error", ModelAccessError),
         (404, "not_found_error", ModelAccessError),
+        (402, "billing_error", ModelAccessError),
+        (418, "unknown_error", GatewayError),  # anything unexpected: the general gateway error
     ],
 )
 def test_permanent_errors_fail_at_once_without_retrying(status, error_type, expected) -> None:
@@ -114,6 +116,8 @@ def test_permanent_errors_fail_at_once_without_retrying(status, error_type, expe
         (529, "overloaded_error", ModelUnavailableError),
         (500, "api_error", ModelUnavailableError),
         (504, "timeout_error", ModelTimeoutError),
+        (408, "timeout_error", ModelTimeoutError),
+        (409, "conflict_error", ModelUnavailableError),
     ],
 )
 def test_temporary_errors_are_retried_then_raised(status, error_type, expected) -> None:
@@ -146,6 +150,22 @@ def test_running_out_of_time_becomes_model_timeout() -> None:
     provider, _ = provider_answering(httpx2.ReadTimeout("too slow"))
     with pytest.raises(ModelTimeoutError):
         send(provider)
+
+
+def test_missing_credentials_become_model_access_error(monkeypatch, tmp_path) -> None:
+    # Hide every place the SDK could find credentials: env vars and a saved login profile.
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    requests: list[httpx2.Request] = []
+    client = httpx2.Client(transport=httpx2.MockTransport(requests.append))
+    provider = AnthropicProvider(api_key=None, http_client=client)
+
+    with pytest.raises(ModelAccessError):
+        send(provider)
+
+    assert requests == []  # nothing was sent without credentials
 
 
 def test_every_gateway_error_shares_one_base_class() -> None:

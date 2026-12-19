@@ -48,13 +48,21 @@ class AnthropicProvider:
                 output_config={"effort": policy.effort},
                 **optional,
             )
+        except TypeError as e:  # the SDK found no API key or other credentials to send
+            raise ModelAccessError(
+                "no model provider credentials found; set ANTHROPIC_API_KEY"
+            ) from e
         except anthropic.APITimeoutError as e:  # our own time limit ran out
             raise ModelTimeoutError("model call timed out") from e
         except anthropic.APIConnectionError as e:  # network failure, no response
             raise ModelUnavailableError("could not reach the model provider") from e
         except anthropic.GatewayTimeoutError as e:  # 504: the provider timed out
             raise ModelTimeoutError(e.message, status_code=e.status_code) from e
-        except (anthropic.RateLimitError, anthropic.InternalServerError) as e:  # 429, 5xx, 529
+        except (
+            anthropic.RateLimitError,  # 429
+            anthropic.InternalServerError,  # 5xx, including 529 "overloaded"
+            anthropic.ConflictError,  # 409, which the SDK also retries
+        ) as e:
             raise ModelUnavailableError(e.message, status_code=e.status_code) from e
         except (
             anthropic.BadRequestError,  # 400, including "prompt is too long"
@@ -69,6 +77,10 @@ class AnthropicProvider:
         ) as e:
             raise ModelAccessError(e.message, status_code=e.status_code) from e
         except anthropic.APIStatusError as e:  # any other HTTP error
+            if e.status_code == 408:  # request timeout, already retried by the SDK
+                raise ModelTimeoutError(e.message, status_code=e.status_code) from e
+            if e.status_code == 402:  # billing problem on the account
+                raise ModelAccessError(e.message, status_code=e.status_code) from e
             raise GatewayError(e.message, status_code=e.status_code) from e
 
         # The response is a list of content blocks. Only "text" blocks are the answer;

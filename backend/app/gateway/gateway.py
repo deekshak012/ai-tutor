@@ -7,7 +7,6 @@ from functools import lru_cache
 from typing import Protocol
 
 from app.config import get_settings
-from app.gateway.errors import GatewayError
 from app.gateway.pricing import cost_usd
 from app.gateway.provider import AnthropicProvider
 from app.gateway.tiers import TIER_POLICIES, Tier, TierPolicy
@@ -66,7 +65,7 @@ class Gateway:
         """Send one request on the given tier and return one answer.
 
         `caller` names the component making the call (e.g. "tutor"), for cost tracking.
-        Raises a GatewayError subclass if the call fails.
+        Raises a GatewayError (from app.gateway.errors) if the call fails.
         """
         policy = TIER_POLICIES[tier]
         started = time.monotonic()
@@ -74,7 +73,7 @@ class Gateway:
             reply = self._provider.send(
                 policy, messages=messages, system=system, max_tokens=max_tokens
             )
-        except GatewayError as error:
+        except Exception as error:  # normally a GatewayError; recorded either way
             self._record(
                 CallRecord(
                     caller=caller,

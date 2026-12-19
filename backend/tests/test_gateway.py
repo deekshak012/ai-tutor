@@ -1,5 +1,7 @@
 """Gateway behaviour with a fake provider: tier selection, usage records, cost."""
 
+import logging
+
 import pytest
 
 from app.gateway import (
@@ -12,6 +14,7 @@ from app.gateway import (
 )
 from app.gateway.pricing import PRICES, cost_usd
 from app.gateway.types import Message, ProviderReply
+from app.logging_config import configure_logging
 
 QUESTION: list[Message] = [{"role": "user", "content": "What is a p-value?"}]
 
@@ -77,6 +80,33 @@ def test_a_failed_call_is_recorded_and_the_gateway_error_reaches_the_caller() ->
     assert len(records) == 1
     assert records[0].outcome == "ModelUnavailableError"
     assert records[0].cost_usd == 0.0
+
+
+def test_an_unexpected_error_is_still_recorded_and_reraised() -> None:
+    records: list[CallRecord] = []
+    gateway = Gateway(FakeProvider(error=RuntimeError("bug")), recorders=[records.append])
+
+    with pytest.raises(RuntimeError):
+        gateway.complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+
+    assert [r.outcome for r in records] == ["RuntimeError"]
+
+
+def test_the_default_recorder_writes_one_info_line_per_call(caplog) -> None:
+    with caplog.at_level(logging.INFO, logger="app.gateway"):
+        Gateway(FakeProvider()).complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+
+    lines = [r for r in caplog.records if r.name == "app.gateway"]
+    assert len(lines) == 1
+    assert lines[0].levelno == logging.INFO
+    assert "caller=tutor tier=fast model=claude-haiku-5-5 outcome=ok" in lines[0].getMessage()
+
+
+def test_the_app_shows_gateway_info_logs() -> None:
+    configure_logging()
+    app_logger = logging.getLogger("app")
+    assert logging.getLogger("app.gateway").isEnabledFor(logging.INFO)
+    assert app_logger.handlers
 
 
 def test_a_broken_recorder_does_not_break_the_call() -> None:
