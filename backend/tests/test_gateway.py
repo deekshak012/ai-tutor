@@ -10,40 +10,17 @@ from app.gateway import (
     Gateway,
     ModelUnavailableError,
     Tier,
-    TierPolicy,
 )
 from app.gateway.pricing import PRICES, cost_usd
-from app.gateway.types import Message, ProviderReply
 from app.logging_config import configure_logging
-
-QUESTION: list[Message] = [{"role": "user", "content": "What is a p-value?"}]
-
-
-class FakeProvider:
-    """Stands in for AnthropicProvider: remembers what it was asked, returns a fixed reply."""
-
-    def __init__(self, error: Exception | None = None) -> None:
-        self.error = error
-        self.policies: list[TierPolicy] = []
-
-    def send(self, policy, *, messages, system, max_tokens) -> ProviderReply:
-        self.policies.append(policy)
-        if self.error:
-            raise self.error
-        return ProviderReply(
-            text="An answer.",
-            stop_reason="end_turn",
-            input_tokens=1_850,
-            output_tokens=210,
-            request_id="req_123",
-        )
+from tests.fakes import PROMPT, QUESTION, FakeProvider
 
 
 @pytest.mark.parametrize("tier", list(Tier))
 def test_each_call_uses_the_policy_of_the_requested_tier(tier: Tier) -> None:
     provider = FakeProvider()
     completion = Gateway(provider, recorders=[]).complete(
-        caller="test", tier=tier, messages=QUESTION
+        caller="test", prompt_ref=PROMPT, tier=tier, messages=QUESTION
     )
 
     assert provider.policies == [TIER_POLICIES[tier]]
@@ -54,13 +31,14 @@ def test_each_call_uses_the_policy_of_the_requested_tier(tier: Tier) -> None:
 def test_a_successful_call_records_tokens_and_cost() -> None:
     records: list[CallRecord] = []
     completion = Gateway(FakeProvider(), recorders=[records.append]).complete(
-        caller="tutor", tier=Tier.FAST, messages=QUESTION
+        caller="tutor", prompt_ref=PROMPT, tier=Tier.FAST, messages=QUESTION
     )
 
     assert completion.text == "An answer."
     assert len(records) == 1
     record = records[0]
     assert (record.caller, record.tier, record.outcome) == ("tutor", Tier.FAST, "ok")
+    assert record.prompt_ref == PROMPT
     assert (record.input_tokens, record.output_tokens) == (1_850, 210)
     assert record.cost_usd == pytest.approx(cost_usd("claude-haiku-5-5", 1_850, 210))
     assert record.cost_usd == completion.cost_usd > 0
@@ -75,7 +53,7 @@ def test_a_failed_call_is_recorded_and_the_gateway_error_reaches_the_caller() ->
     )
 
     with pytest.raises(ModelUnavailableError):
-        gateway.complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+        gateway.complete(caller="tutor", prompt_ref=PROMPT, tier=Tier.FAST, messages=QUESTION)
 
     assert len(records) == 1
     assert records[0].outcome == "ModelUnavailableError"
@@ -87,19 +65,24 @@ def test_an_unexpected_error_is_still_recorded_and_reraised() -> None:
     gateway = Gateway(FakeProvider(error=RuntimeError("bug")), recorders=[records.append])
 
     with pytest.raises(RuntimeError):
-        gateway.complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+        gateway.complete(caller="tutor", prompt_ref=PROMPT, tier=Tier.FAST, messages=QUESTION)
 
     assert [r.outcome for r in records] == ["RuntimeError"]
 
 
 def test_the_default_recorder_writes_one_info_line_per_call(caplog) -> None:
     with caplog.at_level(logging.INFO, logger="app.gateway"):
-        Gateway(FakeProvider()).complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+        Gateway(FakeProvider()).complete(
+            caller="tutor", prompt_ref=PROMPT, tier=Tier.FAST, messages=QUESTION
+        )
 
     lines = [r for r in caplog.records if r.name == "app.gateway"]
     assert len(lines) == 1
     assert lines[0].levelno == logging.INFO
-    assert "caller=tutor tier=fast model=claude-haiku-5-5 outcome=ok" in lines[0].getMessage()
+    assert (
+        "caller=tutor prompt=tutor.reply@3 tier=fast model=claude-haiku-5-5 outcome=ok"
+        in lines[0].getMessage()
+    )
 
 
 def test_the_app_shows_gateway_info_logs() -> None:
@@ -115,7 +98,9 @@ def test_a_broken_recorder_does_not_break_the_call() -> None:
 
     records: list[CallRecord] = []
     gateway = Gateway(FakeProvider(), recorders=[broken_recorder, records.append])
-    completion = gateway.complete(caller="tutor", tier=Tier.FAST, messages=QUESTION)
+    completion = gateway.complete(
+        caller="tutor", prompt_ref=PROMPT, tier=Tier.FAST, messages=QUESTION
+    )
 
     assert completion.text == "An answer."
     assert len(records) == 1

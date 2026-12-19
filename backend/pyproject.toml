@@ -12,6 +12,7 @@ dependencies = [
     "alembic>=1.13",
     "anthropic>=2.23,<3",
     "httpx2>=2.18",  # the HTTP library the Anthropic SDK uses; the gateway adapter imports it too
+    "langfuse>=5.3,<6",
 ]
 
 [project.optional-dependencies]

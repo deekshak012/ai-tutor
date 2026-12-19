@@ -13,6 +13,22 @@ class Message(TypedDict):
 
 
 @dataclass(frozen=True)
+class PromptRef:
+    """Which prompt template, and which version of it, a call's messages were built from.
+
+    Example: PromptRef("course_planner.draft_outline", "7"), shown as
+    "course_planner.draft_outline@7". Every call names one, so every trace shows the
+    prompt version that produced it.
+    """
+
+    name: str
+    version: str
+
+    def __str__(self) -> str:
+        return f"{self.name}@{self.version}"
+
+
+@dataclass(frozen=True)
 class ProviderReply:
     """What the provider adapter hands back to the gateway after one successful call."""
 
@@ -43,6 +59,7 @@ class CallRecord:
     """One record per gateway call, successful or not. Recorders receive these."""
 
     caller: str
+    prompt_ref: PromptRef
     tier: Tier
     model: str
     outcome: str  # "ok", or the name of the GatewayError subclass that was raised
@@ -56,5 +73,6 @@ class CallRecord:
 
 
 # A recorder is any function that accepts a CallRecord. The gateway calls every
-# recorder once per call. Tracing (Langfuse) plugs in here as another recorder.
+# recorder once per call, after the call. (Tracing needs to see the start of the call
+# too, so it has its own hook: see app/gateway/tracing.py.)
 CallRecorder = Callable[[CallRecord], None]

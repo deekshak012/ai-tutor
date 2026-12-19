@@ -10,7 +10,15 @@ from app.config import get_settings
 from app.gateway.pricing import cost_usd
 from app.gateway.provider import AnthropicProvider
 from app.gateway.tiers import TIER_POLICIES, Tier, TierPolicy
-from app.gateway.types import CallRecord, CallRecorder, Completion, Message, ProviderReply
+from app.gateway.tracing import CallSpan, CallTracer, langfuse_tracer_from_settings
+from app.gateway.types import (
+    CallRecord,
+    CallRecorder,
+    Completion,
+    Message,
+    PromptRef,
+    ProviderReply,
+)
 
 logger = logging.getLogger("app.gateway")
 
@@ -31,9 +39,10 @@ class ModelProvider(Protocol):
 def log_call_record(record: CallRecord) -> None:
     """The default recorder: one log line per call."""
     logger.info(
-        "model call caller=%s tier=%s model=%s outcome=%s input_tokens=%d "
+        "model call caller=%s prompt=%s tier=%s model=%s outcome=%s input_tokens=%d "
         "output_tokens=%d cost_usd=%.6f latency_ms=%d",
         record.caller,
+        record.prompt_ref,
         record.tier,
         record.model,
         record.outcome,
@@ -49,14 +58,17 @@ class Gateway:
         self,
         provider: ModelProvider,
         recorders: Sequence[CallRecorder] = (log_call_record,),
+        tracer: CallTracer | None = None,
     ) -> None:
         self._provider = provider
         self._recorders = list(recorders)
+        self._tracer = tracer
 
     def complete(
         self,
         *,
         caller: str,
+        prompt_ref: PromptRef,
         tier: Tier,
         messages: list[Message],
         system: str | None = None,
@@ -65,18 +77,22 @@ class Gateway:
         """Send one request on the given tier and return one answer.
 
         `caller` names the component making the call (e.g. "tutor"), for cost tracking.
+        `prompt_ref` names the prompt template and version the messages came from.
         Raises a GatewayError (from app.gateway.errors) if the call fails.
         """
         policy = TIER_POLICIES[tier]
+        span = self._start_span(prompt_ref)
         started = time.monotonic()
         try:
             reply = self._provider.send(
                 policy, messages=messages, system=system, max_tokens=max_tokens
             )
         except Exception as error:  # normally a GatewayError; recorded either way
-            self._record(
+            self._finish(
+                span,
                 CallRecord(
                     caller=caller,
+                    prompt_ref=prompt_ref,
                     tier=tier,
                     model=policy.model,
                     outcome=type(error).__name__,
@@ -85,7 +101,7 @@ class Gateway:
                     cost_usd=0.0,
                     latency_ms=_ms_since(started),
                     error=str(error),
-                )
+                ),
             )
             raise
 
@@ -100,9 +116,11 @@ class Gateway:
             latency_ms=_ms_since(started),
             request_id=reply.request_id,
         )
-        self._record(
+        self._finish(
+            span,
             CallRecord(
                 caller=caller,
+                prompt_ref=prompt_ref,
                 tier=tier,
                 model=policy.model,
                 outcome="ok",
@@ -112,12 +130,28 @@ class Gateway:
                 latency_ms=completion.latency_ms,
                 stop_reason=completion.stop_reason,
                 request_id=completion.request_id,
-            )
+            ),
         )
         return completion
 
-    def _record(self, record: CallRecord) -> None:
-        # A failing recorder (e.g. tracing being down) must never fail the model call.
+    # A failing recorder or tracer (e.g. Langfuse being down) must never fail the model
+    # call, so both helpers below log the problem and carry on.
+
+    def _start_span(self, prompt_ref: PromptRef) -> CallSpan | None:
+        if self._tracer is None:
+            return None
+        try:
+            return self._tracer.start(prompt_ref)
+        except Exception:
+            logger.exception("tracer %r failed to start a span", self._tracer)
+            return None
+
+    def _finish(self, span: CallSpan | None, record: CallRecord) -> None:
+        if span is not None:  # end the span first, so its end time is the call's end
+            try:
+                span.end(record)
+            except Exception:
+                logger.exception("tracer failed to end its span")
         for recorder in self._recorders:
             try:
                 recorder(record)
@@ -131,5 +165,9 @@ def _ms_since(started: float) -> int:
 
 @lru_cache
 def get_gateway() -> Gateway:
-    """The app's shared gateway, talking to Anthropic with credentials from settings."""
-    return Gateway(AnthropicProvider(api_key=get_settings().anthropic_api_key))
+    """The app's shared gateway: Anthropic for model calls, Langfuse for traces if configured."""
+    settings = get_settings()
+    return Gateway(
+        AnthropicProvider(api_key=settings.anthropic_api_key),
+        tracer=langfuse_tracer_from_settings(settings),
+    )
