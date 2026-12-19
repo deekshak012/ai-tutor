@@ -12,7 +12,7 @@ Langfuse uses the general term **observation** for anything recorded under a tra
 
 ## Why it matters here
 
-Each ai-tutor gateway call is recorded as a generation. When an agent loop makes several calls, those generations sit side by side under one trace, so you can see which step was slow or expensive.
+Each ai-tutor gateway call is recorded as a generation. Today each generation is its own trace, with no parent. Once agents exist, an agent loop's several calls are meant to sit side by side under one trace, so you can see which step was slow or expensive; that grouping isn't built yet.
 
 - Used in: [M03 — How tracing & observability work](../curriculum/03-tracing-and-observability.md) (PLAT-03)
 - Related: [token and cost accounting](token-and-cost-accounting.md), [model tiers](model-tiers.md)
@@ -20,7 +20,7 @@ Each ai-tutor gateway call is recorded as a generation. When an agent loop makes
 ## How it works
 
 - **Timing:** latency is the span's end time minus its start time. A parent span's duration includes its children and any gaps between them.
-- **Nesting:** every child stores the id of its parent. To nest correctly, the code creating a child must know the current parent. That's why a caller has to pass trace context down to the gateway.
+- **Nesting:** every child stores the id of its parent. To nest correctly, the code creating a child must know the current parent. That's why, once ai-tutor groups calls into one trace, a caller will have to pass trace context down to the gateway (today it doesn't).
 - **Roll-ups:** tools add up child values to give trace-level totals, such as total cost and total tokens.
 - **Status:** a span can be marked as an error with a message attached. That's how a failed provider call shows up.
 

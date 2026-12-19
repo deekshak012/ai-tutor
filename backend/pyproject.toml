@@ -33,7 +33,7 @@ packages = ["app"]
 testpaths = ["tests"]
 markers = [
     "db: needs a running Postgres (DATABASE_URL); skipped otherwise",
-    "smoke: calls the real model API; skipped unless selected with -m smoke",
+    "smoke: calls real external services (model API, Langfuse); skipped unless selected with -m smoke",
 ]
 
 [tool.ruff]

@@ -21,7 +21,7 @@ Most of ai-tutor's model work runs in the background, before the learner arrives
 ## How it works
 
 1. **Instrument a chokepoint.** You add recording code at a point every request passes through. In ai-tutor that point is the model gateway.
-2. **Open a trace** for each unit of work, such as "plan this course" or "answer this chat turn". Attach identifiers like the session, the user and tags.
+2. **Open a trace** for each unit of work, such as "plan this course" or "answer this chat turn". Attach identifiers like the session, the user and tags. (In ai-tutor today, each model call is its own trace; grouping by unit of work and sessions comes later.)
 3. **Record nested [spans](spans.md)** for the steps inside the trace, each with a start and end time. LLM calls are recorded as *generations*, which also carry model, usage, cost and a [prompt version](prompt-versioning.md).
 4. **Ship the data asynchronously** to a backend (Langfuse here). If the backend is unavailable, the application keeps working. This is called failing open.
 5. **Query and inspect.** You filter traces, drill into a slow or expensive one, compare prompt versions, and attach eval scores.
