@@ -6,7 +6,7 @@ Each module maps to a GitHub issue. The deliverable is the component's code plus
 
 ## Part 1 — Foundations (v0.0)
 - ◻️ ✅ **M01** — Backend & data store ([#1](https://github.com/deekshak012/ai-tutor/issues/1)) → `01-backend-and-data-store.md`
-- 🔵 **M02** — Model gateway ([#2](https://github.com/deekshak012/ai-tutor/issues/2)) → `02-model-gateway.md`
+- 🔵 ✅ **M02** — Model gateway ([#2](https://github.com/deekshak012/ai-tutor/issues/2)) → `02-model-gateway.md`
 - ◻️ **M03** — Tracing & observability ([#3](https://github.com/deekshak012/ai-tutor/issues/3)) → `03-tracing-and-observability.md`
 - 🔵 **M04** — Eval runner ([#4](https://github.com/deekshak012/ai-tutor/issues/4)) → `04-eval-runner.md`
 - ◻️ **M05** — Test courses & fact checks ([#5](https://github.com/deekshak012/ai-tutor/issues/5)) → `05-test-courses-and-fact-checks.md`

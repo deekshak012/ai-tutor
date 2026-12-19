@@ -64,7 +64,7 @@ The knowledge store also doubles as a cache: the system checks it before researc
 
 A learner in course 42 asks the Tutor a free-form question about p-values.
 
-1. The Tutor asks the gateway to turn the question into an embedding ([M02](02-model-gateway.md)).
+1. The question is turned into an embedding. (Embeddings aren't built yet; when they are, the call will go through the [model gateway](02-model-gateway.md).)
 2. It runs one query: rows for course 42 that aren't unverified, ordered by closeness in meaning, top 5.
 
 The ordinary filters and the vector search happen in one query, in the same database that holds the courses and lessons.

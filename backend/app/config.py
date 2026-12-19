@@ -8,6 +8,8 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://ai_tutor:ai_tutor@localhost:5432/ai_tutor"
     environment: str = "local"
+    # Read from ANTHROPIC_API_KEY. If unset, the Anthropic SDK looks for credentials itself.
+    anthropic_api_key: str | None = None
 
 
 @lru_cache

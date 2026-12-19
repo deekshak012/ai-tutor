@@ -12,7 +12,7 @@ The architecture principle is "Model tiers match the job" ([overview](../archite
 - `mid`: Researcher, Lesson Builder, Assessor (quality structured output at volume, vision for the Assessor)
 - `fast`: Tutor (live chat and voice, replies starting in about 1–2 s per the [product spec](../product-spec.md))
 
-The [model gateway](gateway-pattern.md) resolves tiers. See [M02](../curriculum/02-model-gateway.md), stage 1. Which concrete provider and model backs each tier is an **open choice** documented there.
+The [model gateway](gateway-pattern.md) resolves tiers. See [M02](../curriculum/02-model-gateway.md). Each tier is backed by a Claude model: `strong` = Claude Opus 5.5, `mid` = Claude Sonnet 5.5, `fast` = Claude Haiku 5.5 (see the tier table in M02).
 
 ## How it works
 
