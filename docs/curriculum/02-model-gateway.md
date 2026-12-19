@@ -52,7 +52,7 @@ flowchart LR
 - [types.py](../../backend/app/gateway/types.py): the gateway's own `Message`, `Completion` and [`CallRecord`](../../backend/app/gateway/types.py#L42).
 - [pyproject.toml](../../backend/pyproject.toml#L46): the lint rule that fails CI if any other file imports `anthropic`.
 - [logging_config.py](../../backend/app/logging_config.py): makes the app print the gateway's log lines.
-- Tests: [test_gateway.py](../../backend/tests/test_gateway.py) (tiers, records, cost), [test_gateway_provider.py](../../backend/tests/test_gateway_provider.py) (errors and retries, against fake HTTP responses) and [test_gateway_smoke.py](../../backend/tests/test_gateway_smoke.py) (the smoke eval, run only when an API key is set).
+- Tests: [test_gateway.py](../../backend/tests/test_gateway.py) (tiers, records, cost), [test_gateway_provider.py](../../backend/tests/test_gateway_provider.py) (errors and retries, against fake HTTP responses) and [test_gateway_smoke.py](../../backend/tests/test_gateway_smoke.py) (the smoke eval: real API calls, run with `pytest -m smoke`).
 
 ## What it does *not* do
 

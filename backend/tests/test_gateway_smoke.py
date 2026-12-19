@@ -1,21 +1,18 @@
 """Smoke eval (PLAT-02): each tier returns a well-formed completion for a fixed prompt.
 
-Calls the real model API, so it only runs when ANTHROPIC_API_KEY is set:
+Calls the real model API (and costs a fraction of a cent), so it only runs when asked for:
 
-    ANTHROPIC_API_KEY=... pytest -m smoke
+    pytest -m smoke
+
+Credentials come from ANTHROPIC_API_KEY or an `ant auth login` profile.
 """
-
-import os
 
 import pytest
 
 from app.gateway import Gateway, Tier
 from app.gateway.provider import AnthropicProvider
 
-pytestmark = [
-    pytest.mark.smoke,
-    pytest.mark.skipif("ANTHROPIC_API_KEY" not in os.environ, reason="ANTHROPIC_API_KEY not set"),
-]
+pytestmark = pytest.mark.smoke
 
 FIXED_PROMPT = "Reply with exactly one word, in lowercase: pong"
 

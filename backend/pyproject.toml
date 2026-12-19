@@ -32,7 +32,7 @@ packages = ["app"]
 testpaths = ["tests"]
 markers = [
     "db: needs a running Postgres (DATABASE_URL); skipped otherwise",
-    "smoke: calls the real model API (needs ANTHROPIC_API_KEY); skipped otherwise",
+    "smoke: calls the real model API; skipped unless selected with -m smoke",
 ]
 
 [tool.ruff]
