@@ -10,6 +10,7 @@ dependencies = [
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
     "alembic>=1.13",
+    "anthropic>=2.23,<3",
 ]
 
 [project.optional-dependencies]
@@ -28,11 +29,21 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["db: needs a running Postgres (DATABASE_URL); skipped otherwise"]
+markers = [
+    "db: needs a running Postgres (DATABASE_URL); skipped otherwise",
+    "smoke: calls the real model API (needs ANTHROPIC_API_KEY); skipped otherwise",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "TID251"]
+
+# Every model call goes through the gateway: only its provider adapter may import the SDK.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"anthropic".msg = "Call models through app.gateway; only app/gateway/provider.py may import the provider SDK."
+
+[tool.ruff.lint.per-file-ignores]
+"app/gateway/provider.py" = ["TID251"]

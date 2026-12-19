@@ -26,7 +26,7 @@ delay = random.uniform(0, min(cap, base * 2 ** attempt))
 
 **3. Stop on a budget, not just a count.** A per-call **deadline** keeps retries from running past the point where the result is still useful. For ai-tutor's live Tutor (`fast` tier) a few seconds is the whole budget. For the Lesson Builder running ahead of time, minutes are acceptable. Same mechanism, different [tier](model-tiers.md) policy.
 
-**4. One owner.** Retry layers multiply. If an SDK retries 2 times inside a gateway that tries 3 times, one call can become 9 requests. Disable one layer.
+**4. One owner.** Retry layers multiply. If an SDK retries 2 times inside a gateway that tries 3 times, one call can become 9 requests. Disable one layer. In ai-tutor the gateway sets the policy (retry count and time limit per tier) and the Anthropic SDK is the single layer that carries it out, with backoff, jitter and `retry-after` built in.
 
 **5. Mind idempotency and cost.** A model completion has no side effects at the provider, so retrying is safe in that sense. But a timed-out attempt may still have been generated and billed. With streaming, only retry before any tokens have reached the user.
 

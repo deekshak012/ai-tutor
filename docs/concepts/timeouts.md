@@ -15,7 +15,7 @@ Every call through the ai-tutor [model gateway](gateway-pattern.md) carries a ti
 - **Timeouts vs deadlines.** A timeout bounds one attempt. A deadline bounds the whole logical call, retries included. Retries should never push past the deadline (see [retries and backoff](retries-and-backoff.md)).
 - **Client timeouts don't cancel server work.** When you give up, the provider may keep generating and may still bill. Timeouts protect *your* latency and resources, not your spend.
 - **Check SDK defaults.** Official SDKs often default to timeouts of several minutes, which is far too long for a live tutor. Set them explicitly.
-- **Map to a typed error.** A fired timeout should come out of the gateway as something like `GatewayTimeout`, so callers can choose a fallback (e.g. the Tutor apologising and keeping the turn resumable).
+- **Map to a typed error.** A fired timeout comes out of the ai-tutor gateway as `ModelTimeoutError`, so callers can choose a fallback (e.g. the Tutor apologising and keeping the turn resumable).
 
 ## Further reading
 
