@@ -9,7 +9,7 @@ Credentials come from ANTHROPIC_API_KEY or an `ant auth login` profile.
 
 import pytest
 
-from app.gateway import Gateway, Tier
+from app.gateway import Gateway, PromptRef, Tier
 from app.gateway.provider import AnthropicProvider
 
 pytestmark = pytest.mark.smoke
@@ -23,6 +23,7 @@ def test_tier_returns_a_well_formed_completion(tier: Tier) -> None:
 
     completion = gateway.complete(
         caller="smoke-eval",
+        prompt_ref=PromptRef("smoke.pong", "1"),
         tier=tier,
         messages=[{"role": "user", "content": FIXED_PROMPT}],
         max_tokens=2_048,

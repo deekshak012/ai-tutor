@@ -3,7 +3,12 @@
 Typical use from an agent or workflow:
 
     gateway = get_gateway()
-    completion = gateway.complete(caller="tutor", tier=Tier.FAST, messages=[...])
+    completion = gateway.complete(
+        caller="tutor",
+        prompt_ref=PromptRef("tutor.reply", "3"),
+        tier=Tier.FAST,
+        messages=[...],
+    )
 """
 
 from app.gateway.errors import (
@@ -15,7 +20,7 @@ from app.gateway.errors import (
 )
 from app.gateway.gateway import Gateway, get_gateway, log_call_record
 from app.gateway.tiers import TIER_POLICIES, Tier, TierPolicy
-from app.gateway.types import CallRecord, CallRecorder, Completion, Message
+from app.gateway.types import CallRecord, CallRecorder, Completion, Message, PromptRef
 
 __all__ = [
     "TIER_POLICIES",
@@ -29,6 +34,7 @@ __all__ = [
     "ModelAccessError",
     "ModelTimeoutError",
     "ModelUnavailableError",
+    "PromptRef",
     "Tier",
     "TierPolicy",
     "get_gateway",

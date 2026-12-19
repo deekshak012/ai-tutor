@@ -25,7 +25,7 @@ Added by: [module](../curriculum/<NN-slug>.md)
 | Store | Holds | Explained in |
 |---|---|---|
 | Postgres (+ pgvector) | Product state: courses, plans, lessons, knowledge store, learner model — the shared state agents read and write ([ADR 0001](../decisions/0001-agents-share-state-through-database.md)) | [M01](../curriculum/01-backend-and-data-store.md) |
-| Langfuse | Operational history: traces, spans/generations, eval dataset runs and scores, and a synced copy of the eval datasets. Prompt versions live here *if* Langfuse prompt management is chosen; the alternative is prompts in git with the version recorded on each trace (open: [M03](../curriculum/03-tracing-and-observability.md) open question 1). No Postgres tables for any of these. | [M03](../curriculum/03-tracing-and-observability.md), [M04](../curriculum/04-eval-runner.md) |
+| Langfuse | Operational history: traces, spans/generations, eval dataset runs and scores, and a synced copy of the eval datasets. Built so far ([M03](../curriculum/03-tracing-and-observability.md)): one trace per gateway call, holding one generation with prompt name and version, tier, model, tokens, cost and latency, but no prompt text or replies. Prompt versions live here *if* Langfuse prompt management is chosen; the alternative is prompts in git with the version recorded on each trace (open: [M03](../curriculum/03-tracing-and-observability.md) open question 1). No Postgres tables for any of these. | [M03](../curriculum/03-tracing-and-observability.md), [M04](../curriculum/04-eval-runner.md) |
 | Git (repo files) | Gold eval data: the three test courses with expected topics and fact checks. Proposed: git-first, mirrored to Langfuse (open; see [M04](../curriculum/04-eval-runner.md) open question 1). | [M05](../curriculum/05-test-courses-and-fact-checks.md) |
 
 ## Extension: `vector` (pgvector)
@@ -59,7 +59,7 @@ Purpose: one row per logical gateway call, an app-queryable usage and cost ledge
 | caller | text | e.g. `tutor`, `lesson_builder` |
 | tier | text | `strong` / `mid` / `fast` |
 | model | text | Concrete model the tier resolved to |
-| prompt_ref | text, null | Prompt name@version |
+| prompt_ref | text | Prompt name@version (every gateway call has one since [M03](../curriculum/03-tracing-and-observability.md)) |
 | input_tokens / output_tokens / cached_input_tokens | int | From the provider response |
 | cost_usd | numeric | Estimate from the gateway's price table |
 | latency_ms | int | Total, including retries |

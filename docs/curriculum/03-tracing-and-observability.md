@@ -1,68 +1,78 @@
 # M03 — Tracing & observability
 
-Part 1 · Issue [#3](https://github.com/deekshak012/ai-tutor/issues/3) · **Status: not built yet** · ~4 min read · Read first: [M02](02-model-gateway.md) · Next: [M04 — Eval runner](04-eval-runner.md)
+Part 1 · Issue [#3](https://github.com/deekshak012/ai-tutor/issues/3) · **Status: built** · ~5 min read · Read first: [M02](02-model-gateway.md) · Next: [M04 — Eval runner](04-eval-runner.md)
 
-**In one line:** every model call is recorded in Langfuse with its prompt version, tier and model, token counts, cost and time taken, so afterwards you can see what the system did and why.
+**In one line:** every call through the gateway shows up in Langfuse as one *generation* with its prompt name and version, tier, model, tokens, cost and time taken, so afterwards you can see what the system did.
 
 ## Why it exists
 
-Most of ai-tutor's work happens in the background: the Course Planner, Researcher, Lesson Builder and Reviewer. Only the Tutor runs live. When a lesson comes out wrong or a course costs too much, the rows in Postgres show *what* was produced, but not *how*: which prompt ran, which model, how many tokens, how long it took. Traces fill that gap.
+Most of ai-tutor's work happens in the background, ahead of the learner. When a lesson comes out wrong or a course costs too much, Postgres shows *what* was produced, but not *how*: which prompt ran, on which model, with how many tokens, taking how long. Traces fill that gap. Evals ([M04](04-eval-runner.md)) and the cost work build on them.
 
-It's like a flow's execution log in ServiceNow, but for LLM calls, with tokens, cost and prompt version on every step.
+It's like a flow's execution log in ServiceNow, but for model calls, with tokens, cost and prompt version on every step.
 
-Two later pieces depend on it. Evals ([M04](04-eval-runner.md)) attach their scores to traces, and cost optimisation needs the per-call cost and tier that traces record.
-
-## The vocabulary
-
-- **Trace:** one unit of work (for example "plan this course"), recorded as a tree of timed steps.
-- **Span:** one timed step inside a trace.
-- **Generation:** a span for one model call. It carries the model, tokens, cost, time taken and prompt version.
-- **Session:** a group of traces that belong together, such as everything from one course-creation flow.
+Three words: a **trace** is one unit of work, a **span** is one timed step inside it, and a **generation** is a span for one model call. Today each model call is its own trace holding one generation.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    C["Caller<br/>(e.g. Course Planner)"] -->|"prompt + prompt version<br/>+ which trace it belongs to"| G[Gateway]
-    G -->|model call| P[Model provider]
-    G -.->|"in the background:<br/>model, tokens, cost, time"| L[(Langfuse)]
+    C["Caller<br/>(e.g. Tutor)"] -->|"messages, tier,<br/>prompt_ref"| G[Gateway]
+    G -->|"1 open generation"| T[Tracer]
+    G -->|"2 model call"| P[Anthropic]
+    G -->|"3 end it with<br/>the call record"| T
+    T -.->|"background batches"| L[(Langfuse)]
 ```
 
-1. The caller fills in its prompt template. It passes the gateway the finished prompt, a label naming the template and version (for example `course_planner.draft_outline@7`), and optionally the trace this call belongs to.
-2. The gateway opens a new trace, or joins the existing one, so an agent's five model calls end up in one trace instead of five.
-3. It starts a generation that records the start time, model, tier, input and prompt version.
-4. It makes the model call. Retries show up in the trace too.
-5. It closes the generation with the end time, output, tokens and cost, or with the error.
-6. The data goes to Langfuse in the background. If Langfuse is down, the model call still succeeds, because tracing must never break the product.
+1. The caller names the prompt template and version its messages came from, as a `PromptRef` such as `tutor.reply@3`. The gateway requires it, so no call can skip it.
+2. Just before the model call, the gateway asks the tracer to open a generation named after the prompt. It has no parent, so Langfuse starts a new trace.
+3. The gateway makes the call. The Anthropic SDK's retries happen inside it, so all attempts sit in one generation.
+4. Success or failure, the gateway ends the generation with M02's `CallRecord` (which now carries the `PromptRef`), then runs the recorders. Ending it attaches the model, tokens, cost from *our own* price table, and metadata: prompt name and version, tier, caller, outcome, stop reason, request id. Failed calls are marked `ERROR`.
+5. Latency is the generation's start-to-end time. That's why tracing is a hook *around* the call, not another recorder: recorders only see the call once it's over.
+6. The Langfuse SDK sends finished generations in batches from a background thread. If the tracer throws, or the Langfuse client can't be set up, the gateway logs it and carries on, so tracing can never fail a model call.
 
-**The key decision:** tracing lives in the gateway, not in each agent. Every model call already goes through the gateway, so every call gets traced automatically, including agents added later. Callers pass labels but never write trace data themselves.
+**The key decision:** tracing lives in the gateway, not in each agent, so every call is traced, including from agents added later.
+
+**Turning it on:** set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` (in `backend/.env`, or in your shell for Docker Compose). `LANGFUSE_BASE_URL` unset means Langfuse Cloud's EU region; set it for the US region or a self-hosted Langfuse. Without both keys tracing is off, and the app logs one line saying so. To check that traces really arrive, run `pytest -m smoke tests/test_tracing_smoke.py` from `backend/`.
+
+## Where it lives in the code
+
+- [tracing.py](../../backend/app/gateway/tracing.py): [`CallTracer`](../../backend/app/gateway/tracing.py#L30) and [`CallSpan`](../../backend/app/gateway/tracing.py#L24) say what a tracer must do. [`LangfuseTracer.start`](../../backend/app/gateway/tracing.py#L40) opens the generation, [`LangfuseCallSpan.end`](../../backend/app/gateway/tracing.py#L52) fills it in and ends it, and [`langfuse_tracer_from_settings`](../../backend/app/gateway/tracing.py#L76) turns tracing on only when both keys are set.
+- [gateway.py](../../backend/app/gateway/gateway.py): [`Gateway.complete`](../../backend/app/gateway/gateway.py#L67) [opens the span](../../backend/app/gateway/gateway.py#L84) just before the call. [`_start_span`](../../backend/app/gateway/gateway.py#L140) and [`_finish`](../../backend/app/gateway/gateway.py#L149) catch tracer failures. [`get_gateway`](../../backend/app/gateway/gateway.py#L167) plugs in Langfuse.
+- [types.py](../../backend/app/gateway/types.py): [`PromptRef`](../../backend/app/gateway/types.py#L16), and the [`CallRecord`](../../backend/app/gateway/types.py#L58) that carries it.
+- [config.py](../../backend/app/config.py#L13): the Langfuse settings, passed through by [.env.example](../../backend/.env.example) and [docker-compose.yml](../../docker-compose.yml).
+- Tests: [test_tracing.py](../../backend/tests/test_tracing.py) runs the real Langfuse SDK with an in-memory exporter, checking exactly what *would* be sent, latency included. [test_tracing_smoke.py](../../backend/tests/test_tracing_smoke.py) makes a faked-model call and waits until a real Langfuse project returns it (skipped without keys).
+
+## What it does *not* do
+
+- **No grouping.** An agent's five calls make five traces. Grouping them into one trace or session comes later.
+- **No per-attempt detail.** Retries happen inside the Anthropic SDK, so one generation covers all attempts, waits included.
+- **No prompt text or replies,** and no link to Langfuse's prompt management. The version is just metadata.
 
 ## Where data lives
 
-- Traces live in **Langfuse**, not Postgres. No ai-tutor tables are added.
-- Postgres holds product state that agents share (courses, lessons). Langfuse holds operational history, for humans and evals. No agent ever reads a trace to decide what to do next.
+- Traces live in **Langfuse**, not Postgres. No tables are added ([data guide](../data/guide.md)).
+- Postgres holds the state agents share; Langfuse holds history for humans and evals. No agent reads a trace.
 
 ## Example
 
-A learner creates the course *Intro Statistics for a data analyst*. The Course Planner makes one `strong`-tier call to draft the outline. The trace shows (illustrative numbers):
+The Tutor answers a learner on the `fast` tier with prompt `tutor.reply` version 3. A new `tutor.reply` trace appears in Langfuse, holding one generation (illustrative numbers):
 
-- Trace `course_planner.plan`: 18.8 s and $0.09 in total.
-- One generation: prompt `draft_outline` version 7, 2,840 tokens in and 3,115 out.
-- One retry event: the first attempt was rate-limited.
+- `claude-haiku-5-5`: 1,850 tokens in, 210 out, about $0.0003, 1.4 s.
+- Metadata: prompt version `3`, tier `fast`, caller `tutor`, outcome `ok`.
 
-So the outline cost about 9 cents and took about 19 s, some of it spent waiting on a retry, and it came from prompt version 7. If quality drops after version 8 ships, the prompt version on each trace is how you'd spot it.
+Had the model been overloaded on both attempts, the generation would show level `ERROR`, outcome `ModelUnavailableError` and zero tokens.
 
 ## Still undecided
 
-- Whether prompt templates live in Langfuse (editable without a deploy) or in git (reviewed in PRs).
-- Whether the gateway's price table or Langfuse's is the source of truth for cost.
-- How much learner data (chat messages, homework) traces may contain, and whether Langfuse runs self-hosted or in the cloud.
+- Whether prompts live in Langfuse (editable without a deploy) or in git (reviewed in PRs).
+- How much learner data traces may hold, and whether Langfuse is self-hosted or cloud. Until then, inputs and outputs aren't sent.
+- Whose price table is the source of truth. Today we send our own cost.
 
 ## Check yourself
 
-1. Why does putting tracing in the gateway guarantee every call is traced, when tracing in each agent doesn't?
-2. What's the difference between a trace and a generation? Which one carries tokens and cost?
-3. Langfuse goes down for an hour while a learner is chatting with the Tutor. What does the learner notice?
+1. Why does the gateway open the generation *before* the model call, instead of writing everything afterwards like a recorder?
+2. Langfuse is down for an hour while a learner chats with the Tutor. What does the learner notice, and why?
+3. The Tutor's answers got worse this week. Which field on each generation tells you whether a prompt change caused it, and who supplies its value?
 
 ## Go deeper (optional)
 
