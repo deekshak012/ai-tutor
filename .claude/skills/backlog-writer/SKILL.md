@@ -35,7 +35,7 @@ Turn the topic just discussed into a **curriculum module** issue for `deekshak01
    - **Module** `M<NN>` and its **Part**, and the **Component** `<prefix>-<NN>` (e.g. `RET-02`)
    - **What you'll understand** (what the reader can explain afterward)
    - **The explainer must cover** (the standing checklist from the template)
-   - **Depth**: deep dive (conceptually rich — agent loops, retrieval/grounding, knowledge store, lesson builder, evals, learner model, voice) or light (UI/plumbing)
+   - Every module is a quick read (~5 minutes); there is no deep-dive depth
    - **Epic label** (from the table)
    - **Milestone** (the topic's release grouping, from `docs/release-plan.md`) — used only as a grouping
    - **Reading order**: prereq modules and next module

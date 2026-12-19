@@ -2,7 +2,7 @@
 
 A generic, course-based AI tutor: slides, chat, voice, exercises, and homework feedback, adapting to how the learner performs. Full product spec: [docs/product-spec.md](docs/product-spec.md). Release plan: [docs/release-plan.md](docs/release-plan.md). Architecture: [docs/architecture/overview.md](docs/architecture/overview.md).
 
-> **Project mode: read-to-understand (no code is built).** This is a learning project for Deeksha to understand *how* a system like this works by reading detailed explainer docs — not to build it. Claude (`doc-writer`, always `owner:agent`) authors the explainers in `docs/curriculum/`; Deeksha reads them and answers the check-your-understanding questions. There is no application code, no `backend/`/`frontend/`, no branches or PRs for code, and no `owner:deeksha`. The tech stack and architecture below are the *subject matter* the explainers describe, not something being implemented here. Start at the syllabus: [docs/curriculum/README.md](docs/curriculum/README.md).
+> **Project mode: read-to-understand (no code is built).** This is a learning project for Deeksha to understand *how* a system like this works by reading short explainer docs — not to build it. Claude (`doc-writer`, always `owner:agent`) authors the explainers in `docs/curriculum/`; Deeksha reads them and answers the check-your-understanding questions. There is no application code, no `backend/`/`frontend/`, no branches or PRs for code, and no `owner:deeksha`. The tech stack and architecture below are the *subject matter* the explainers describe, not something being implemented here. Start at the syllabus: [docs/curriculum/README.md](docs/curriculum/README.md).
 
 ## Architecture principles
 
@@ -60,9 +60,9 @@ No application code is written here, so these are dormant. If an explainer inclu
 
 This project exists for Deeksha to **understand how a course-based AI tutor works by reading**, not to build one.
 
-- Deeksha does not write code. Claude (`doc-writer`, `owner:agent`) authors a detailed explainer doc for each curriculum module; Deeksha reads it and answers the check-your-understanding questions.
-- Every module explainer must make Deeksha come away understanding what the component is, how it works, how data flows, where data is stored, and every concept involved — with a Mermaid diagram and a worked example.
-- The conceptually rich components (model gateway, agent loops, research, grounding, knowledge store, lesson builder, evals, voice, learner model) get deep dives; pure UI/plumbing gets shorter explainers.
+- Deeksha does not write code. Claude (`doc-writer`, `owner:agent`) authors a short explainer doc for each curriculum module; Deeksha reads it and answers the check-yourself questions.
+- Every module is a **quick read**: about 5 minutes (~500–800 words), plain language, no code blocks. It covers what the component is, why it exists, how it works (one small Mermaid diagram), where data lives, and a short example. Long, exhaustive explainers were tried and found too verbose.
+- Depth goes in the linked concept docs (`docs/concepts/`), not in the module. This applies to conceptually rich components too; there are no deep-dive modules.
 - `owner:deeksha` no longer exists; there are no build tasks, branches, or code PRs.
 
 ## Workflow

@@ -1,42 +1,47 @@
-# M<NN> — How <component> works
+# M<NN> — <Component name>
 
-- Component: `<ID>` (<name>)
-- Part: <part>
-- Depth: deep dive | light
-- Issue: #<n>
-- Prereqs: <module links> · Next: <module link>
+Part <N> · Issue [#<n>](https://github.com/deekshak012/ai-tutor/issues/<n>) · ~<N> min read · Read first: <module link, if any> · Next: <module link>
 
-## What you'll understand
+**In one line:** <what it is, in plain words>.
 
-One or two sentences on what you'll be able to explain after reading.
+<!--
+Quick read: aim for ~500–800 words (about 5 minutes). Plain language, no code blocks.
+Explain what it is and what's going on; push detail into the linked concept docs instead.
+Sections marked (optional) can be dropped when they don't add anything.
+-->
 
-## What it is & why it exists
+## Why it exists
 
-## How it works, step by step
+A few short paragraphs or bullets: the problem it solves and what would go wrong without it.
 
-With real references to the architecture (`docs/architecture/overview.md`) and, where relevant, the data guide. Include:
+## How it works
+
+One small Mermaid diagram, then up to ~6 numbered, plain-language steps.
 
 ```mermaid
 flowchart LR
 ```
 
-## Where the data lives
+## What it does *not* do (optional)
 
-Tables/fields/stores involved, or "none (stateless)". Link to `docs/data/guide.md`.
+Where its responsibility ends, in 2–3 bullets.
 
-## Key concepts
+## Where data lives
 
-- [Concept](../concepts/<slug>.md) — one line. Create the concept doc if it doesn't exist.
+A few bullets: which stores or tables, or "none". Link [the data guide](../data/guide.md) if tables are involved.
 
-## Design decisions & rejected alternatives
+## Example
 
-Link relevant ADRs in `docs/decisions/`.
+One concrete scenario, in a few bullets or a short paragraph.
 
-## A worked example
+## Still undecided (optional)
 
-Trace one concrete scenario end to end.
+Up to 3 open design questions, one line each.
 
-## Check your understanding
+## Check yourself
 
-- 3–5 questions.
-- One small thought experiment (no coding required).
+1. Three short questions.
+
+## Go deeper (optional)
+
+Links to the relevant concept docs in `docs/concepts/`. Create a concept doc if one doesn't exist.

@@ -7,7 +7,7 @@ Closes #
 ## Checklist
 
 - [ ] Explainer committed at `docs/curriculum/<NN>-<slug>.md` following the module template
-- [ ] Includes a Mermaid diagram and a worked example
+- [ ] Quick read (~500–800 words) with a Mermaid diagram and an example
 - [ ] Links any concepts to `docs/concepts/` (created if missing) and decisions to `docs/decisions/`
 - [ ] `reviewer` subagent run (accuracy against architecture/data/ADRs)
 
