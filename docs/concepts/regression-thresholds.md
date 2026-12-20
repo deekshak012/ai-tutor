@@ -12,6 +12,8 @@ A **regression threshold** is the rule that turns eval scores into pass or fail.
 
 QA-01's acceptance criterion is that the runner *"exits non-zero on regression below a threshold"*, and nearly every "Required eval" in the backlog ends with "above a threshold." The thresholds are what make an eval act as a CI gate instead of a dashboard. See the worked example in [M04](../curriculum/04-eval-runner.md).
 
+Today the runner implements only the absolute floor: each scorer has a minimum, and the run fails if that scorer's macro average across items is below it. Each item runs once. Baseline tolerance, worst-case checks and separate hard gates aren't built yet (a minimum of 1.0 already acts as zero tolerance).
+
 ## How it works
 
 **Aggregation comes first.** The thresholded number depends on how per-item scores were combined:
