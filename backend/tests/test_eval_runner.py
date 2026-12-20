@@ -138,20 +138,57 @@ def test_unusable_datasets_are_rejected(tmp_path, items, message) -> None:
 # --- The command line: the exit code is what CI sees ---
 
 
-def test_cli_exits_0_when_the_suite_passes(capsys) -> None:
+@pytest.fixture
+def no_langfuse(monkeypatch) -> None:
+    """Keep CLI tests from sending runs to a real Langfuse, even if keys are in backend/.env."""
+    monkeypatch.setattr(cli, "langfuse_client_from_settings", lambda settings: None)
+
+
+def test_cli_exits_0_when_the_suite_passes(no_langfuse, capsys) -> None:
     assert cli.main(["placeholder"]) == 0
     assert capsys.readouterr().out.rstrip().endswith("PASS")
 
 
-def test_cli_exits_1_on_a_regression(monkeypatch) -> None:
-    monkeypatch.setitem(cli.SUITES, "regressed", replace(GOOD, target=_off_by_one))
+def test_cli_exits_1_on_a_regression(no_langfuse, monkeypatch) -> None:
+    regressed = replace(GOOD, name="regressed", target=_off_by_one)
+    monkeypatch.setitem(cli.SUITES, "regressed", regressed)
     assert cli.main(["regressed"]) == 1
 
 
-def test_cli_exits_2_when_the_suite_cannot_run(monkeypatch, tmp_path) -> None:
-    missing = replace(GOOD, dataset_path=tmp_path / "missing.json")
+def test_cli_exits_2_when_the_dataset_is_unusable(no_langfuse, monkeypatch, tmp_path) -> None:
+    missing = replace(GOOD, name="missing", dataset_path=tmp_path / "missing.json")
     monkeypatch.setitem(cli.SUITES, "missing", missing)
     assert cli.main(["missing"]) == 2
+
+
+def test_cli_exits_2_not_1_when_the_runner_itself_crashes(no_langfuse, monkeypatch) -> None:
+    def crash(*args, **kwargs):
+        raise RuntimeError("bug in the runner")
+
+    monkeypatch.setattr(cli, "run_suite", crash)
+    assert cli.main(["placeholder"]) == 2
+
+
+# --- Suites must check something ---
+
+
+@pytest.mark.parametrize(
+    "scorers, message",
+    [
+        ([], "at least one scorer"),
+        (
+            [
+                Scorer("same", lambda i, o, e: 0.0, minimum=0.9),
+                Scorer("same", lambda i, o, e: 1.0, minimum=0.1),
+            ],
+            "same name",
+        ),
+    ],
+    ids=["no-scorers", "duplicate-names"],
+)
+def test_a_suite_that_would_pass_without_checking_is_rejected(scorers, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(GOOD, scorers=scorers)
 
 
 # --- Langfuse: one trace per item, with its scores, in one session per run ---

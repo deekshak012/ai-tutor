@@ -10,7 +10,7 @@ Most of ai-tutor's work happens in the background, ahead of the learner. When a 
 
 It's like a flow's execution log in ServiceNow, but for model calls, with tokens, cost and prompt version on every step.
 
-Three words: a **trace** is one unit of work, a **span** is one timed step inside it, and a **generation** is a span for one model call. Today each model call is its own trace holding one generation.
+Three words: a **trace** is one unit of work, a **span** is one timed step inside it, and a **generation** is a span for one model call. Today each model call is its own trace holding one generation (except inside an eval run, [M04](04-eval-runner.md)).
 
 ## How it works
 
@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 1. The caller names the prompt template and version its messages came from, as a `PromptRef` such as `tutor.reply@3`. The gateway requires it, so no call can skip it.
-2. Just before the model call, the gateway asks the tracer to open a generation named after the prompt. It has no parent, so Langfuse starts a new trace.
+2. Just before the model call, the gateway asks the tracer to open a generation named after the prompt. It has no parent (outside an eval run), so Langfuse starts a new trace.
 3. The gateway makes the call. The Anthropic SDK's retries happen inside it, so all attempts sit in one generation.
 4. Success or failure, the gateway ends the generation with M02's `CallRecord` (which now carries the `PromptRef`), then runs the recorders. Ending it attaches the model, tokens, cost from *our own* price table, and metadata: prompt name and version, tier, caller, outcome, stop reason, request id. Failed calls are marked `ERROR`.
 5. Latency is the generation's start-to-end time. That's why tracing is a hook *around* the call, not another recorder: recorders only see the call once it's over.
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Where it lives in the code
 
-- [tracing.py](../../backend/app/gateway/tracing.py): [`CallTracer`](../../backend/app/gateway/tracing.py#L30) and [`CallSpan`](../../backend/app/gateway/tracing.py#L24) say what a tracer must do. [`LangfuseTracer.start`](../../backend/app/gateway/tracing.py#L40) opens the generation, [`LangfuseCallSpan.end`](../../backend/app/gateway/tracing.py#L52) fills it in and ends it, and [`langfuse_tracer_from_settings`](../../backend/app/gateway/tracing.py#L95) turns tracing on only when both keys are set.
+- [tracing.py](../../backend/app/gateway/tracing.py): [`CallTracer`](../../backend/app/gateway/tracing.py#L30) and [`CallSpan`](../../backend/app/gateway/tracing.py#L24) say what a tracer must do. [`LangfuseTracer.start`](../../backend/app/gateway/tracing.py#L40) opens the generation, [`LangfuseCallSpan.end`](../../backend/app/gateway/tracing.py#L52) fills it in and ends it, and [`langfuse_tracer_from_settings`](../../backend/app/gateway/tracing.py#L95) turns tracing on only when [`langfuse_client_from_settings`](../../backend/app/gateway/tracing.py#L76) finds both keys.
 - [gateway.py](../../backend/app/gateway/gateway.py): [`Gateway.complete`](../../backend/app/gateway/gateway.py#L67) [opens the span](../../backend/app/gateway/gateway.py#L84) just before the call. [`_start_span`](../../backend/app/gateway/gateway.py#L140) and [`_finish`](../../backend/app/gateway/gateway.py#L149) catch tracer failures. [`get_gateway`](../../backend/app/gateway/gateway.py#L167) plugs in Langfuse.
 - [types.py](../../backend/app/gateway/types.py): [`PromptRef`](../../backend/app/gateway/types.py#L16), and the [`CallRecord`](../../backend/app/gateway/types.py#L58) that carries it.
 - [config.py](../../backend/app/config.py#L13): the Langfuse settings, passed through by [.env.example](../../backend/.env.example) and [docker-compose.yml](../../docker-compose.yml).
@@ -65,7 +65,7 @@ Had the model been overloaded on both attempts, the generation would show level 
 ## Still undecided
 
 - Whether prompts live in Langfuse (editable without a deploy) or in git (reviewed in PRs).
-- How much learner data traces may hold, and whether Langfuse is self-hosted or cloud. Until then, inputs and outputs aren't sent.
+- How much learner data traces may hold, and whether Langfuse is self-hosted or cloud. Until then, model calls' prompts and replies aren't sent (eval runs do send their test inputs and outputs, which aren't learner data).
 - Whose price table is the source of truth. Today we send our own cost.
 
 ## Check yourself

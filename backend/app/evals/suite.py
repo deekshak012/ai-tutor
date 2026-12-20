@@ -57,6 +57,14 @@ class EvalSuite:
     target: Callable[[Any], Any]  # the workflow: takes an input_model, returns an output_model
     scorers: Sequence[Scorer]
 
+    def __post_init__(self) -> None:
+        # A suite with no scorers, or two scorers sharing a name, would pass without checking.
+        names = [scorer.name for scorer in self.scorers]
+        if not names:
+            raise ValueError(f"eval suite {self.name!r} needs at least one scorer")
+        if len(names) != len(set(names)):
+            raise ValueError(f"eval suite {self.name!r} has scorers with the same name")
+
 
 class DatasetError(Exception):
     """The dataset can't be used with this suite (bad file, or inputs that break the contract)."""

@@ -30,20 +30,20 @@ Each workflow describes itself as an **eval suite**: a dataset, the workflow, it
 3. **Score it.** Each scorer compares the output with the item's expected value, from 0 (wrong) to 1 (right). If the workflow crashes, breaks its output contract, or a scorer returns something outside 0 to 1, that item scores 0 on every scorer with the error recorded, and the run carries on.
 4. **Gate.** Each scorer's scores are averaged across items. Any average below its minimum fails the run.
 5. **Record in Langfuse** (only when the keys are set). Each item becomes one trace, `eval.<suite>`, holding the input, output, expected value, item id and dataset version, with its scores attached. A run's traces share one Langfuse session, named by the run id. Gateway model calls the workflow makes ([M03](03-tracing-and-observability.md)) nest inside the item's trace.
-6. **Report and exit:** one line per item, a verdict, then exit 0 (pass), 1 (below a minimum) or 2 (couldn't run).
+6. **Report and exit:** one line per item, a verdict, then exit 0 (pass), 1 (below a minimum) or 2 (couldn't run: a bad dataset or a crash in the runner).
 
-**Running it:** `python -m app.evals placeholder` from `backend/`, as CI's eval job does. CI sends nothing to Langfuse unless the optional Langfuse repo secrets are added. The smoke test below checks that a run really reaches Langfuse.
+**Running it:** `python -m app.evals placeholder` from `backend/`, as CI's eval job does. CI sends nothing to Langfuse unless Langfuse repo secrets are added.
 
 ## Where it lives in the code
 
-- [suite.py](../../backend/app/evals/suite.py): [`Dataset`](../../backend/app/evals/suite.py#L23), [`DatasetItem`](../../backend/app/evals/suite.py#L17), [`Scorer`](../../backend/app/evals/suite.py#L37), [`EvalSuite`](../../backend/app/evals/suite.py#L50), and [`load_dataset`](../../backend/app/evals/suite.py#L65) (step 1).
-- [runner.py](../../backend/app/evals/runner.py): [`run_suite`](../../backend/app/evals/runner.py#L47) runs it all and returns an [`EvalReport`](../../backend/app/evals/runner.py#L32). [`_score_item`](../../backend/app/evals/runner.py#L99) handles one item, [`_run_item`](../../backend/app/evals/runner.py#L78) wraps it in its trace, [`format_report`](../../backend/app/evals/runner.py#L119) prints the summary.
-- [`__main__.py`](../../backend/app/evals/__main__.py): the command line; [`main`](../../backend/app/evals/__main__.py#L18) picks the exit code.
+- [suite.py](../../backend/app/evals/suite.py): [`Dataset`](../../backend/app/evals/suite.py#L23), [`DatasetItem`](../../backend/app/evals/suite.py#L17), [`Scorer`](../../backend/app/evals/suite.py#L37), [`EvalSuite`](../../backend/app/evals/suite.py#L50), and [`load_dataset`](../../backend/app/evals/suite.py#L73) (step 1).
+- [runner.py](../../backend/app/evals/runner.py): [`run_suite`](../../backend/app/evals/runner.py#L48) runs it all and returns an [`EvalReport`](../../backend/app/evals/runner.py#L33). [`_score_item`](../../backend/app/evals/runner.py#L100) handles one item, [`_run_item`](../../backend/app/evals/runner.py#L79) wraps it in its trace, [`format_report`](../../backend/app/evals/runner.py#L120) prints the summary.
+- [`__main__.py`](../../backend/app/evals/__main__.py): the command line; [`main`](../../backend/app/evals/__main__.py#L19) picks the exit code.
 - [suites.py](../../backend/app/evals/suites.py): [`SUITES`](../../backend/app/evals/suites.py#L6), where each new workflow eval is registered.
 - [placeholder.py](../../backend/app/evals/placeholder.py): the fixture workflow [`count_words`](../../backend/app/evals/placeholder.py#L23), its scorer [`exact_word_count`](../../backend/app/evals/placeholder.py#L28) and [suite](../../backend/app/evals/placeholder.py#L32), plus its dataset [placeholder.json](../../backend/app/evals/datasets/placeholder.json).
 - [tracing.py](../../backend/app/gateway/tracing.py): [`langfuse_client_from_settings`](../../backend/app/gateway/tracing.py#L76), the Langfuse client tracing and evals share.
 - [ci.yml](../../.github/workflows/ci.yml#L90): the eval job.
-- Tests: [test_eval_runner.py](../../backend/tests/test_eval_runner.py) (pass, regression, crashes, contract breaks, bad datasets, exit codes, what Langfuse receives) and [test_eval_runner_smoke.py](../../backend/tests/test_eval_runner_smoke.py) (reads a run back from a real Langfuse; skipped without keys).
+- Tests: [test_eval_runner.py](../../backend/tests/test_eval_runner.py) and [test_eval_runner_smoke.py](../../backend/tests/test_eval_runner_smoke.py), which reads a run back from a real Langfuse.
 
 ## What it does *not* do (yet)
 

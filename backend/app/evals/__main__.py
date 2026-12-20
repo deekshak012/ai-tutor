@@ -1,11 +1,12 @@
 """Run an eval from the command line, e.g. `python -m app.evals placeholder` (from backend/).
 
 Exits 0 if every score meets its minimum, 1 if any is below it (so CI fails), and 2 if
-the suite can't run at all (for example, a bad dataset).
+the suite can't run at all (a bad dataset, or a crash in the runner itself).
 """
 
 import argparse
 import sys
+import traceback
 
 from app.config import get_settings
 from app.evals.runner import format_report, run_suite
@@ -26,6 +27,10 @@ def main(argv: list[str] | None = None) -> int:
         report = run_suite(SUITES[args.suite], langfuse)
     except DatasetError as error:
         print(f"Eval {args.suite} could not run: {error}", file=sys.stderr)
+        return 2
+    except Exception:
+        traceback.print_exc()
+        print(f"Eval {args.suite} could not run: the runner crashed", file=sys.stderr)
         return 2
     finally:
         if langfuse:

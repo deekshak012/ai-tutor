@@ -38,7 +38,9 @@ def test_an_eval_run_is_visible_in_langfuse() -> None:
         traces = {o.trace_id for o in observations if o.name == "eval.placeholder"}
     assert len(traces) == len(report.items), f"run {report.run_id} isn't fully in Langfuse"
 
+    # Scores can take longer than traces to become readable, so they get their own wait.
     scores = []
+    deadline = time.monotonic() + 600
     while not scores and time.monotonic() < deadline:
         scores = client.api.scores.get_many(trace_id=next(iter(traces))).data
         if not scores:

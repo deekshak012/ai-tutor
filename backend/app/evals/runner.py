@@ -11,6 +11,7 @@ traces of one run share a Langfuse session.
 """
 
 import contextlib
+import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -47,7 +48,7 @@ class EvalReport:
 def run_suite(suite: EvalSuite, langfuse: Langfuse | None = None) -> EvalReport:
     """Run every dataset item through the suite's workflow, score it, and gate the run."""
     dataset = load_dataset(suite)
-    run_id = f"eval-{suite.name}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
+    run_id = f"eval-{suite.name}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
 
     # One Langfuse session per run, so a run's traces can be viewed together.
     with propagate_attributes(session_id=run_id) if langfuse else contextlib.nullcontext():
