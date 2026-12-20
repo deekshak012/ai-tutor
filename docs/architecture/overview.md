@@ -101,6 +101,7 @@ flowchart LR
 
 - Configuration comes from environment variables read by `app/config.py`: `DATABASE_URL`, `ENVIRONMENT`, `ANTHROPIC_API_KEY`, and the optional `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`.
 - Tracing is a cross-cut owned by the model gateway: every model call becomes one Langfuse generation ([M03](../curriculum/03-tracing-and-observability.md)).
+- Evals are a cross-cut owned by the eval runner (`backend/app/evals`): each workflow declares its input and output as models, and CI runs `python -m app.evals <suite>`, failing the build when a score drops below its minimum ([M04](../curriculum/04-eval-runner.md)).
 - Schema changes go through Alembic migrations. For local dev they run when the API container starts. PLAT-04 will move them to a deploy step.
 - `/health` is a liveness probe only. It doesn't check the database.
 - CI runs the same `pgvector/pgvector:pg16` image as a service container, so the migration tests run against real Postgres.

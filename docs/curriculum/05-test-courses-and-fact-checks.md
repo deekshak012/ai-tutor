@@ -56,7 +56,7 @@ Topic matching can't be plain string matching. A plan might say "Testing claims 
 
 ## Where data lives
 
-- Not in the product database, because learners never see this data. The proposal is data files in git, synced to a Langfuse dataset; where the source of truth lives is still open (see M04).
+- Not in the product database, because learners never see this data. They'll be JSON dataset files in git, the format the eval runner reads ([M04](04-eval-runner.md)); Langfuse gets each run's traces and scores, not the datasets.
 - During the planner eval, the plan is saved through the normal path, most likely into a throwaway eval database (still undecided, see M04).
 
 ## Example

@@ -16,13 +16,13 @@ A dataset differs from test fixtures in that it's treated as a measuring instrum
 
 - QA-02's three test courses ([M05](../curriculum/05-test-courses-and-fact-checks.md)) are the backbone dataset across releases: Intro Statistics, Reading Financial Statements, Music Theory. They span math, text/visual, and notation/visual subject profiles.
 - Each "Required eval" in the backlog implies a dataset: injection payload pages (RES-02), hand-labeled sources (RES-03), labeled query sets (RET-01), seeded-error lessons (LES-06).
-- The eval runner ([M04](../curriculum/04-eval-runner.md)) loads a dataset, pins its version, and refuses to compare runs across versions.
+- The eval runner ([M04](../curriculum/04-eval-runner.md)) loads a dataset from a JSON file in git, checks every item's input against the workflow's input contract, and records the dataset version on the report and on every trace. Its items have `id`, `input` and `expected` (no `metadata` yet). It doesn't compare runs with each other yet, so there's no baseline to tie to a version.
 
 ## How it works
 
 **Versioning.** Scores are only comparable within one dataset version. Adding a harder item lowers the average without anything regressing. Editing an item's `expected` changes the definition of correct. Either change bumps the version (an explicit tag or a content hash) and needs a new baseline.
 
-**Where it lives.** Usually as files in git (reviewable, diffable, tied to commits), synced into an eval platform such as Langfuse, whose datasets hold items with input / expected output / metadata and link each run's traces to items. Making the platform the source of truth is easier for adding items from production traces, but harder to review.
+**Where it lives.** Usually as files in git (reviewable, diffable, tied to commits), synced into an eval platform such as Langfuse, whose datasets hold items with input / expected output / metadata and link each run's traces to items. Making the platform the source of truth is easier for adding items from production traces, but harder to review. ai-tutor keeps them in git only, in `backend/app/evals/datasets/`; Langfuse receives each run's traces and scores, not the datasets.
 
 **Freezing the environment.** If the target depends on the outside world (the Researcher's web search), freeze those inputs into the item, so the dataset measures the component, not the internet on a given day.
 

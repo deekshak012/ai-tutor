@@ -36,7 +36,7 @@ flowchart LR
 
 ## Where it lives in the code
 
-- [tracing.py](../../backend/app/gateway/tracing.py): [`CallTracer`](../../backend/app/gateway/tracing.py#L30) and [`CallSpan`](../../backend/app/gateway/tracing.py#L24) say what a tracer must do. [`LangfuseTracer.start`](../../backend/app/gateway/tracing.py#L40) opens the generation, [`LangfuseCallSpan.end`](../../backend/app/gateway/tracing.py#L52) fills it in and ends it, and [`langfuse_tracer_from_settings`](../../backend/app/gateway/tracing.py#L76) turns tracing on only when both keys are set.
+- [tracing.py](../../backend/app/gateway/tracing.py): [`CallTracer`](../../backend/app/gateway/tracing.py#L30) and [`CallSpan`](../../backend/app/gateway/tracing.py#L24) say what a tracer must do. [`LangfuseTracer.start`](../../backend/app/gateway/tracing.py#L40) opens the generation, [`LangfuseCallSpan.end`](../../backend/app/gateway/tracing.py#L52) fills it in and ends it, and [`langfuse_tracer_from_settings`](../../backend/app/gateway/tracing.py#L95) turns tracing on only when both keys are set.
 - [gateway.py](../../backend/app/gateway/gateway.py): [`Gateway.complete`](../../backend/app/gateway/gateway.py#L67) [opens the span](../../backend/app/gateway/gateway.py#L84) just before the call. [`_start_span`](../../backend/app/gateway/gateway.py#L140) and [`_finish`](../../backend/app/gateway/gateway.py#L149) catch tracer failures. [`get_gateway`](../../backend/app/gateway/gateway.py#L167) plugs in Langfuse.
 - [types.py](../../backend/app/gateway/types.py): [`PromptRef`](../../backend/app/gateway/types.py#L16), and the [`CallRecord`](../../backend/app/gateway/types.py#L58) that carries it.
 - [config.py](../../backend/app/config.py#L13): the Langfuse settings, passed through by [.env.example](../../backend/.env.example) and [docker-compose.yml](../../docker-compose.yml).
@@ -44,7 +44,7 @@ flowchart LR
 
 ## What it does *not* do
 
-- **No grouping.** An agent's five calls make five traces. Grouping them into one trace or session comes later.
+- **No grouping.** An agent's five calls make five traces. Grouping them into one trace or session comes later. (Only an eval run nests a workflow's calls inside one trace per test item: [M04](04-eval-runner.md).)
 - **No per-attempt detail.** Retries happen inside the Anthropic SDK, so one generation covers all attempts, waits included.
 - **No prompt text or replies,** and no link to Langfuse's prompt management. The version is just metadata.
 
