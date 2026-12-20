@@ -1,0 +1,11 @@
+{
+  "name": "placeholder",
+  "version": "1",
+  "description": "Fixture dataset for the eval runner's self-test: count the words in a text.",
+  "items": [
+    {"id": "one-word", "input": {"text": "hello"}, "expected": {"words": 1}},
+    {"id": "sentence", "input": {"text": "the quick brown fox"}, "expected": {"words": 4}},
+    {"id": "extra-spaces", "input": {"text": "  spaced   out  "}, "expected": {"words": 2}},
+    {"id": "empty", "input": {"text": ""}, "expected": {"words": 0}}
+  ]
+}

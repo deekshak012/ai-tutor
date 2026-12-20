@@ -73,19 +73,26 @@ class LangfuseCallSpan:
             self._generation.end()  # always end it, or the trace is never sent
 
 
-def langfuse_tracer_from_settings(settings: Settings) -> LangfuseTracer | None:
-    """The app's tracer, or None (tracing off) when the Langfuse keys aren't set."""
+def langfuse_client_from_settings(settings: Settings) -> Langfuse | None:
+    """A Langfuse client, or None (nothing is sent) when the Langfuse keys aren't set."""
     if not (settings.langfuse_public_key and settings.langfuse_secret_key):
-        logger.info("LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY not set: model calls are not traced")
+        logger.info(
+            "LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY not set: nothing is sent to Langfuse"
+        )
         return None
     try:
-        client = Langfuse(
+        return Langfuse(
             public_key=settings.langfuse_public_key,
             secret_key=settings.langfuse_secret_key,
             base_url=settings.langfuse_base_url,  # None means Langfuse Cloud, EU region
         )
     except Exception:
         # e.g. a malformed LANGFUSE_* setting. Tracing must never stop model calls.
-        logger.exception("could not set up Langfuse: model calls are not traced")
+        logger.exception("could not set up Langfuse: nothing is sent to Langfuse")
         return None
-    return LangfuseTracer(client)
+
+
+def langfuse_tracer_from_settings(settings: Settings) -> LangfuseTracer | None:
+    """The app's tracer, or None (tracing off) when Langfuse isn't configured."""
+    client = langfuse_client_from_settings(settings)
+    return LangfuseTracer(client) if client else None

@@ -89,6 +89,18 @@ jobs:
 
   eval:
     runs-on: ubuntu-latest
+    # Optional: add these repo secrets to also record the run in Langfuse. Without them
+    # the eval still runs and gates; nothing is sent.
+    env:
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
     steps:
-      - name: Placeholder eval job
-        run: echo "Eval runner not implemented yet — placeholder for v0.0."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the placeholder eval (fails the build on a regression)
+        run: |
+          pip install -e backend
+          cd backend && python -m app.evals placeholder
