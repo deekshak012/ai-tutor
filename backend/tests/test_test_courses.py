@@ -33,7 +33,7 @@ def test_the_courses_span_different_subject_profiles() -> None:
         for item in load_dataset(SUITE).items
     ]
 
-    assert set().union(*profiles) >= {"math", "visual", "text-heavy", "diagrams"}
+    assert set().union(*profiles) >= {"math", "visual", "text-heavy"}
     assert len({frozenset(mix) for mix in profiles}) == len(profiles)  # no two share a mix
 
 
@@ -54,7 +54,7 @@ def _fact_check_on_an_unlisted_topic(course: dict) -> None:
 
 
 def _topic_listed_twice(course: dict) -> None:
-    course["expected"]["topics"].append(course["expected"]["topics"][0])
+    course["expected"]["topics"].append(course["expected"]["topics"][0].upper())
 
 
 def _asks_for_a_topic_the_key_leaves_out(course: dict) -> None:

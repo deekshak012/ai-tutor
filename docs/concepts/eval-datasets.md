@@ -6,9 +6,9 @@ An **eval dataset** is a versioned list of **items**. Each item has:
 
 - `input`: exactly what the target component receives (for the Course Planner: goal, context, include/skip topics),
 - `expected`: what you'll score against. This is rarely an exact output. More often it's a set of properties: expected topics, topics that must not appear (the skip topics), fact checks, a label,
-
-(The general names are `input` / `expected` / `metadata`. In QA-02's test courses, `input` is the course request and `expected` holds `subject_profiles`, `topics` and `fact_checks`; see [M05](../curriculum/05-test-courses-and-fact-checks.md).)
 - `metadata`: tags for slicing results (subject profile, difficulty, when added, held-out or not).
+
+In QA-02's test courses ([M05](../curriculum/05-test-courses-and-fact-checks.md)), `input` is the course request and `expected` is the answer key: `subject_profiles`, `topics` and `fact_checks`. The runner's items have no `metadata` yet, so each course's subject profiles sit in its answer key.
 
 A dataset differs from test fixtures in that it's treated as a measuring instrument: changing it changes what the numbers mean.
 

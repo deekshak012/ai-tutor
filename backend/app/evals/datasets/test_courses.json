@@ -64,7 +64,7 @@
             "claim": "A p-value is the probability that the null hypothesis is true.",
             "is_true": false,
             "topic": "Hypothesis testing and p-values",
-            "explanation": "The p-value is calculated by assuming the null is true, so it can't also be the probability that the null is true."
+            "explanation": "It is the probability of data like this if the null is true, not the probability the null is true given the data. That second probability needs a prior, as in Bayesian statistics."
           },
           {
             "claim": "Failing to reject the null hypothesis proves that the null hypothesis is true.",
@@ -79,16 +79,22 @@
             "explanation": "A Type I error is a false positive. Failing to reject a false null is a Type II error."
           },
           {
+            "claim": "In an A/B test, checking the p-value repeatedly and stopping as soon as it drops below 0.05 keeps the false positive rate at 5%.",
+            "is_true": false,
+            "topic": "Comparing two groups and A/B tests",
+            "explanation": "Each extra look is another chance to cross 0.05 by luck, so stopping at the first significant look pushes the false positive rate well above 5%."
+          },
+          {
             "claim": "A strong correlation between two variables shows that one causes the other.",
             "is_true": false,
             "topic": "Correlation and causation",
             "explanation": "Both can be driven by a third variable, or the link can run the other way. Showing cause needs a design such as a randomized experiment."
           },
           {
-            "claim": "In a simple linear regression, the slope is the expected change in the outcome for a one-unit increase in the predictor.",
+            "claim": "In a simple linear regression, the slope is the average change in the outcome associated with a one-unit increase in the predictor.",
             "is_true": true,
             "topic": "Linear regression",
-            "explanation": "The slope is the line's rise per unit of the predictor, which is how the coefficient is read."
+            "explanation": "The slope is the fitted line's rise per unit of the predictor. It describes an association, not a cause, unless the data come from an experiment."
           }
         ]
       }
@@ -119,6 +125,12 @@
           "Modernism and abstraction"
         ],
         "fact_checks": [
+          {
+            "claim": "In formal analysis, composition means how the elements of an artwork are arranged.",
+            "is_true": true,
+            "topic": "Formal analysis",
+            "explanation": "Composition is one of the formal elements, alongside line, color, shape and space: where the eye is led, and how the parts are balanced."
+          },
           {
             "claim": "In Christian art, a saint shown holding keys is usually Saint Peter.",
             "is_true": true,
@@ -156,10 +168,10 @@
             "explanation": "This strong light-and-dark style, called tenebrism, is the best-known feature of his work."
           },
           {
-            "claim": "Jacques-Louis David's The Oath of the Horatii (1784–85) is a key work of Neoclassicism.",
+            "claim": "Jacques-Louis David's The Oath of the Horatii is a key work of Neoclassicism.",
             "is_true": true,
             "topic": "Neoclassicism and Romanticism",
-            "explanation": "Its Roman subject, clear composition and message of civic duty make it a textbook example of the style."
+            "explanation": "Painted in 1784, its Roman subject, clear composition and message of civic duty make it a textbook example of the style."
           },
           {
             "claim": "Impressionism takes its name from Claude Monet's painting Impression, Sunrise.",
@@ -174,10 +186,10 @@
             "explanation": "It was an independent show, held in the photographer Nadar's former studio, which the artists organized themselves outside the Salon system."
           },
           {
-            "claim": "Cubist paintings show their subject from a single fixed viewpoint, as Renaissance perspective does.",
+            "claim": "Cubist paintings show their subject from a single fixed viewpoint.",
             "is_true": false,
             "topic": "Modernism and abstraction",
-            "explanation": "Cubism broke with single-point perspective, showing several viewpoints of an object at once."
+            "explanation": "Cubism broke with the single fixed viewpoint of Renaissance perspective, showing several views of an object at once."
           }
         ]
       }
@@ -231,7 +243,7 @@
             "claim": "The bottom number of a time signature tells you how many beats are in each measure.",
             "is_true": false,
             "topic": "Time signatures and meter",
-            "explanation": "The top number counts the beats in a measure. The bottom number says which note value gets one beat."
+            "explanation": "The bottom number names a note value (4 is a quarter note, 8 an eighth note), never a count. In simple meters such as 3/4 or 4/4, it is the top number that counts the beats."
           },
           {
             "claim": "Any two neighboring white keys on a piano are a half step apart.",
@@ -264,10 +276,10 @@
             "explanation": "A minor triad lowers the third, not the fifth: C major is C, E, G and C minor is C, E flat, G."
           },
           {
-            "claim": "In a major key, the chord built on the second scale degree (ii) is a major chord.",
+            "claim": "In a major key, the triad built from the scale's own notes on the second scale degree is a major chord.",
             "is_true": false,
             "topic": "Chord progressions and Roman numerals",
-            "explanation": "The ii chord in a major key is minor, which is why it is written in lowercase. In C major it is D minor."
+            "explanation": "It is minor: in C major it is D, F, A, which is why Roman numeral analysis writes it as lowercase ii. A major chord there needs a note from outside the key (F sharp in C major)."
           },
           {
             "claim": "An authentic cadence moves from the V chord to the I chord.",

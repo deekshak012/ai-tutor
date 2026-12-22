@@ -19,7 +19,7 @@ from app.evals.suite import EvalSuite, Scorer
 
 MIN_FACT_CHECKS = 5
 
-# The product spec's subject profiles. A course that mixes several lists them all.
+# The product spec's subject profiles. Its sixth, "mixed", is written as a list of several.
 SubjectProfile = Literal["text-heavy", "visual", "math", "code", "diagrams"]
 
 
@@ -53,7 +53,7 @@ class AnswerKey(BaseModel):
 
     @model_validator(mode="after")
     def _follows_the_fact_check_rules(self) -> "AnswerKey":
-        if len(set(self.topics)) != len(self.topics):
+        if len({topic.casefold() for topic in self.topics}) != len(self.topics):
             raise ValueError("a topic is listed twice")
         untagged = [check.claim for check in self.fact_checks if check.topic not in self.topics]
         if untagged:

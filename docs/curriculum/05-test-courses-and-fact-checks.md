@@ -2,11 +2,13 @@
 
 Part 1 · Issue [#5](https://github.com/deekshak012/ai-tutor/issues/5) · **Status: built** · ~5 min read · Read first: [M04](04-eval-runner.md) · Next: M06 — Frontend shell
 
-**In one line:** three hand-written test courses, each pairing what a learner would type with an answer key (subject profiles, expected topics, true/false fact checks), stored as a dataset the eval runner checks on every PR.
+**In one line:** three test courses, each pairing what a learner would type with an answer key (subject profiles, expected topics, true/false fact checks), stored as a dataset the eval runner checks on every PR.
 
 ## Why it exists
 
-The eval runner ([M04](04-eval-runner.md)) can score a workflow, but it needs something to score *against*. These courses are that answer key: a [gold dataset](../concepts/gold-datasets.md) written by hand, so no model is graded against another model's answers.
+The eval runner ([M04](04-eval-runner.md)) can score a workflow, but it needs something to score *against*. These courses are that answer key: a [gold dataset](../concepts/gold-datasets.md).
+
+One caveat: Claude drafted these keys, and the components they'll grade call Claude too, so errors they share could pass unnoticed. The key only counts as gold once a person has checked it, starting with Deeksha's review of the fact checks in this PR.
 
 A tutor for any course can't be judged on one subject, so the courses span different [subject profiles](../concepts/subject-profiles.md):
 
@@ -16,7 +18,7 @@ A tutor for any course can't be judged on one subject, so the courses span diffe
 | Intro to Art History (replaced the planned "Reading financial statements") | visual, text-heavy |
 | Fundamentals of music theory | visual, diagrams |
 
-Code-heavy subjects aren't covered yet, a known gap.
+The spec has no label for sheet music, so music theory is filed as visual plus diagrams (chord charts, the keyboard, the circle of fifths). Code-heavy subjects aren't covered yet, a known gap.
 
 ## How it works
 
@@ -30,7 +32,7 @@ flowchart LR
     S -->|"any course 0"| F["FAIL: CI red,<br/>with the reason"]
 ```
 
-1. **Each course is one dataset item.** Its input is a course request: goal, why, level, target outcome, hours per week, topics to include and to skip. Its expected value is the answer key: subject profiles, 10–11 topics and 10–11 fact checks.
+1. **Each course is one dataset item.** Its input is a course request: goal, why, level, target outcome, hours per week, topics to include and to skip. Its expected value is the answer key: subject profiles, 10–11 topics and 11 fact checks.
 2. **Each fact check** is one short claim, marked true or false, tagged to one topic, with an explanation. The false ones are common misconceptions, like "a p-value is the probability that the null hypothesis is true" ([fact-check design](../concepts/fact-check-design.md)).
 3. **Nothing exists yet to run the courses through**, so the workflow is a stand-in that hands the request back. The real check is the scorer.
 4. **The scorer checks the answer key:** at least five fact checks, at least one true and one false, each tagged to a listed topic; no topic listed twice; subject profiles from the product spec's labels; every topic the learner asked to include is expected, and none they asked to skip is (ignoring case).
@@ -48,11 +50,11 @@ flowchart LR
 ## What it does *not* do (yet)
 
 - **Score any real component.** Later evals reuse this file: the Course Planner (M09, [#10](https://github.com/deekshak012/ai-tutor/issues/10)) on topic coverage and skip topics, and the Lesson Builder (M16, [#17](https://github.com/deekshak012/ai-tutor/issues/17)) and grounding (M13, [#14](https://github.com/deekshak012/ai-tutor/issues/14)) on claims checked against the fact checks. None of this is built.
-- **Match topics loosely.** A plan might say "Testing claims with data" where the key says "Hypothesis testing and p-values". How M09 will match them (aliases, similarity or an AI judge) is undecided.
+- **Match topics loosely.** A plan might say "Testing claims with data" for "Hypothesis testing and p-values". How M09 will match them is undecided.
 
 ## Where data lives
 
-- **Git only:** the JSON file. No Postgres tables ([data guide](../data/guide.md)).
+- **Git:** the JSON file is the only copy. No Postgres tables ([data guide](../data/guide.md)).
 - **Langfuse:** with keys set, one trace per course per run, as for any suite ([M04](04-eval-runner.md)).
 
 ## Example
@@ -63,11 +65,11 @@ Now someone adds "Linear regression" to the statistics course's skip topics, tho
 
 `intro-statistics answer_key_valid=0.00 ERROR ValueError: topics the learner asked to skip are expected: ['Linear regression']`
 
-The other two still score 1.00, so the average is 0.667, BELOW MINIMUM. The run ends FAIL, the command exits 1, and CI goes red with the reason in plain sight.
+The other two still score 1.00, so the average is 0.667, BELOW MINIMUM. The run ends FAIL, exits 1, and CI goes red with the reason shown.
 
 ## Check yourself
 
-1. Why are the answer keys written by hand rather than generated by a model?
+1. Claude drafted these answer keys, and the components they will grade also call Claude. Why is that a risk, and what makes the key trustworthy anyway?
 2. The scorer rejects a course whose fact checks are all true. What kind of weak lesson would slip past only true claims?
 3. Today the workflow just hands the request back. What is this eval actually testing, and what changes once the Course Planner exists?
 
