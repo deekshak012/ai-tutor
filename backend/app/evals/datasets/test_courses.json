@@ -1,0 +1,282 @@
+{
+  "name": "test-courses",
+  "version": "1",
+  "description": "QA-02: the three hand-written test courses, ai-tutor's answer key. Each item's input is what a learner types when creating the course; its expected value is the course's subject profiles, the topics a competent tutor would cover, and true/false fact checks tagged to those topics.",
+  "items": [
+    {
+      "id": "intro-statistics",
+      "input": {
+        "goal": "Learn the statistics I need to analyze A/B tests and business data with confidence",
+        "why": "I'm a data analyst. I build dashboards every day but can't tell whether a difference between two numbers is real or just noise.",
+        "level": "Beginner: comfortable with spreadsheets and SQL, no formal statistics",
+        "target_outcome": "Design and analyze an A/B test, and fit and interpret a simple linear regression",
+        "hours_per_week": 4,
+        "include_topics": ["Comparing two groups and A/B tests", "Linear regression"],
+        "skip_topics": ["Bayesian statistics"]
+      },
+      "expected": {
+        "subject_profiles": ["math", "text-heavy"],
+        "topics": [
+          "Types of data",
+          "Descriptive statistics",
+          "Probability basics",
+          "The normal distribution",
+          "Sampling and the Central Limit Theorem",
+          "Standard error and confidence intervals",
+          "Hypothesis testing and p-values",
+          "Type I and Type II errors",
+          "Comparing two groups and A/B tests",
+          "Correlation and causation",
+          "Linear regression"
+        ],
+        "fact_checks": [
+          {
+            "claim": "The median is less affected by extreme values than the mean.",
+            "is_true": true,
+            "topic": "Descriptive statistics",
+            "explanation": "One very large value pulls the mean toward it but barely moves the middle value."
+          },
+          {
+            "claim": "By the Central Limit Theorem, a sample of 30 or more observations is itself normally distributed.",
+            "is_true": false,
+            "topic": "Sampling and the Central Limit Theorem",
+            "explanation": "The theorem is about the distribution of the sample mean across repeated samples, not about the data. A skewed sample stays skewed however large it is."
+          },
+          {
+            "claim": "The standard error of a sample mean shrinks as the sample size grows.",
+            "is_true": true,
+            "topic": "Standard error and confidence intervals",
+            "explanation": "It equals the standard deviation divided by the square root of the sample size, so quadrupling the sample halves it."
+          },
+          {
+            "claim": "If a study were repeated many times, about 95% of the 95% confidence intervals computed would contain the true value.",
+            "is_true": true,
+            "topic": "Standard error and confidence intervals",
+            "explanation": "This is what the 95% describes: how often the method captures the true value over repeated samples."
+          },
+          {
+            "claim": "A p-value is the probability of getting a result at least as extreme as the one observed, assuming the null hypothesis is true.",
+            "is_true": true,
+            "topic": "Hypothesis testing and p-values",
+            "explanation": "The standard definition: it is calculated by assuming the null hypothesis holds."
+          },
+          {
+            "claim": "A p-value is the probability that the null hypothesis is true.",
+            "is_true": false,
+            "topic": "Hypothesis testing and p-values",
+            "explanation": "The p-value is calculated by assuming the null is true, so it can't also be the probability that the null is true."
+          },
+          {
+            "claim": "Failing to reject the null hypothesis proves that the null hypothesis is true.",
+            "is_true": false,
+            "topic": "Hypothesis testing and p-values",
+            "explanation": "It only means the data didn't give enough evidence against it. A small sample can miss a real effect."
+          },
+          {
+            "claim": "A Type I error is rejecting a null hypothesis that is actually true.",
+            "is_true": true,
+            "topic": "Type I and Type II errors",
+            "explanation": "A Type I error is a false positive. Failing to reject a false null is a Type II error."
+          },
+          {
+            "claim": "A strong correlation between two variables shows that one causes the other.",
+            "is_true": false,
+            "topic": "Correlation and causation",
+            "explanation": "Both can be driven by a third variable, or the link can run the other way. Showing cause needs a design such as a randomized experiment."
+          },
+          {
+            "claim": "In a simple linear regression, the slope is the expected change in the outcome for a one-unit increase in the predictor.",
+            "is_true": true,
+            "topic": "Linear regression",
+            "explanation": "The slope is the line's rise per unit of the predictor, which is how the coefficient is read."
+          }
+        ]
+      }
+    },
+    {
+      "id": "intro-art-history",
+      "input": {
+        "goal": "Learn to look at an artwork and place it in its period and style",
+        "why": "I go to museums often but don't really know what I'm looking at, or why a work mattered in its time.",
+        "level": "Beginner: no art history background",
+        "target_outcome": "Describe an unfamiliar artwork's visual features and place it in its likely period and movement, with reasons",
+        "hours_per_week": 3,
+        "include_topics": ["The Renaissance", "Impressionism"],
+        "skip_topics": ["Drawing and painting practice"]
+      },
+      "expected": {
+        "subject_profiles": ["visual", "text-heavy"],
+        "topics": [
+          "Formal analysis",
+          "Iconography and subject matter",
+          "Ancient Greek and Roman art",
+          "Medieval art",
+          "The Renaissance",
+          "Baroque art",
+          "Neoclassicism and Romanticism",
+          "Realism",
+          "Impressionism",
+          "Modernism and abstraction"
+        ],
+        "fact_checks": [
+          {
+            "claim": "In Christian art, a saint shown holding keys is usually Saint Peter.",
+            "is_true": true,
+            "topic": "Iconography and subject matter",
+            "explanation": "The keys stand for the keys of the kingdom of heaven given to Peter in the Gospel of Matthew."
+          },
+          {
+            "claim": "Ancient Greek marble sculptures were originally left plain white.",
+            "is_true": false,
+            "topic": "Ancient Greek and Roman art",
+            "explanation": "Traces of pigment show many were painted in bright colors. The white look comes from the paint wearing away over the centuries."
+          },
+          {
+            "claim": "In Gothic cathedrals, flying buttresses allowed thinner walls and larger windows.",
+            "is_true": true,
+            "topic": "Medieval art",
+            "explanation": "The buttresses carry the vault's outward push, so the walls no longer have to, and can be opened up for stained glass."
+          },
+          {
+            "claim": "Linear perspective, with lines converging on a vanishing point, was developed in early 15th-century Florence.",
+            "is_true": true,
+            "topic": "The Renaissance",
+            "explanation": "Brunelleschi demonstrated it around 1415 to 1420, and Alberti set out the method in his treatise On Painting in 1435."
+          },
+          {
+            "claim": "Michelangelo painted the Sistine Chapel ceiling lying on his back.",
+            "is_true": false,
+            "topic": "The Renaissance",
+            "explanation": "He painted standing on a scaffold he designed, bending his head back. His own poem about the work describes the strain."
+          },
+          {
+            "claim": "Caravaggio's paintings are known for dramatic contrasts of bright light against deep shadow.",
+            "is_true": true,
+            "topic": "Baroque art",
+            "explanation": "This strong light-and-dark style, called tenebrism, is the best-known feature of his work."
+          },
+          {
+            "claim": "Jacques-Louis David's The Oath of the Horatii (1784–85) is a key work of Neoclassicism.",
+            "is_true": true,
+            "topic": "Neoclassicism and Romanticism",
+            "explanation": "Its Roman subject, clear composition and message of civic duty make it a textbook example of the style."
+          },
+          {
+            "claim": "Impressionism takes its name from Claude Monet's painting Impression, Sunrise.",
+            "is_true": true,
+            "topic": "Impressionism",
+            "explanation": "The critic Louis Leroy used the painting's title mockingly in his review of the group's 1874 exhibition."
+          },
+          {
+            "claim": "The first Impressionist exhibition, in 1874, was part of the official Paris Salon.",
+            "is_true": false,
+            "topic": "Impressionism",
+            "explanation": "It was an independent show, held in the photographer Nadar's former studio, which the artists organized themselves outside the Salon system."
+          },
+          {
+            "claim": "Cubist paintings show their subject from a single fixed viewpoint, as Renaissance perspective does.",
+            "is_true": false,
+            "topic": "Modernism and abstraction",
+            "explanation": "Cubism broke with single-point perspective, showing several viewpoints of an object at once."
+          }
+        ]
+      }
+    },
+    {
+      "id": "music-theory",
+      "input": {
+        "goal": "Read sheet music and understand how chords and chord progressions work",
+        "why": "I play guitar by ear and from chord charts, and I want to read notation and understand why songs work the way they do.",
+        "level": "Beginner: can play basic chords, can't read sheet music",
+        "target_outcome": "Read a simple piece in treble and bass clef, and name the chords of a pop or folk song using Roman numerals",
+        "hours_per_week": 3,
+        "include_topics": ["Reading notes on the staff", "Chord progressions and Roman numerals"],
+        "skip_topics": ["Twelve-tone and atonal music"]
+      },
+      "expected": {
+        "subject_profiles": ["visual", "diagrams"],
+        "topics": [
+          "Reading notes on the staff",
+          "Rhythm and note values",
+          "Time signatures and meter",
+          "Whole steps, half steps and accidentals",
+          "Major scales and key signatures",
+          "Minor scales and relative keys",
+          "Intervals",
+          "Triads and chord qualities",
+          "Seventh chords",
+          "Chord progressions and Roman numerals",
+          "Cadences"
+        ],
+        "fact_checks": [
+          {
+            "claim": "On the treble clef staff, the lines from bottom to top are E, G, B, D, F.",
+            "is_true": true,
+            "topic": "Reading notes on the staff",
+            "explanation": "This is the standard treble clef, often remembered as 'Every Good Boy Does Fine'."
+          },
+          {
+            "claim": "The lines of the bass clef staff have the same note names as the lines of the treble clef staff.",
+            "is_true": false,
+            "topic": "Reading notes on the staff",
+            "explanation": "Bass clef lines from bottom to top are G, B, D, F, A, so reading bass clef as if it were treble clef gives the wrong notes."
+          },
+          {
+            "claim": "A dotted half note lasts as long as three quarter notes.",
+            "is_true": true,
+            "topic": "Rhythm and note values",
+            "explanation": "A dot adds half the note's value: a half note is two quarter notes, plus one more."
+          },
+          {
+            "claim": "The bottom number of a time signature tells you how many beats are in each measure.",
+            "is_true": false,
+            "topic": "Time signatures and meter",
+            "explanation": "The top number counts the beats in a measure. The bottom number says which note value gets one beat."
+          },
+          {
+            "claim": "Any two neighboring white keys on a piano are a half step apart.",
+            "is_true": false,
+            "topic": "Whole steps, half steps and accidentals",
+            "explanation": "Only E to F and B to C are half steps. The other neighboring white keys have a black key between them, so they are a whole step apart."
+          },
+          {
+            "claim": "A major scale follows the pattern whole, whole, half, whole, whole, whole, half steps.",
+            "is_true": true,
+            "topic": "Major scales and key signatures",
+            "explanation": "This is the step pattern of every major scale, for example C D E F G A B C."
+          },
+          {
+            "claim": "A minor key always has a different key signature from its relative major.",
+            "is_true": false,
+            "topic": "Minor scales and relative keys",
+            "explanation": "Relative keys share a key signature: A minor and C major both have no sharps or flats."
+          },
+          {
+            "claim": "A major triad is a root with a major third and a perfect fifth above it.",
+            "is_true": true,
+            "topic": "Triads and chord qualities",
+            "explanation": "For example C, E and G: C to E is a major third, C to G a perfect fifth."
+          },
+          {
+            "claim": "A minor triad is a major triad with its fifth lowered by a half step.",
+            "is_true": false,
+            "topic": "Triads and chord qualities",
+            "explanation": "A minor triad lowers the third, not the fifth: C major is C, E, G and C minor is C, E flat, G."
+          },
+          {
+            "claim": "In a major key, the chord built on the second scale degree (ii) is a major chord.",
+            "is_true": false,
+            "topic": "Chord progressions and Roman numerals",
+            "explanation": "The ii chord in a major key is minor, which is why it is written in lowercase. In C major it is D minor."
+          },
+          {
+            "claim": "An authentic cadence moves from the V chord to the I chord.",
+            "is_true": true,
+            "topic": "Cadences",
+            "explanation": "Dominant to tonic is the defining motion of an authentic cadence, the strongest-sounding ending in tonal music."
+          }
+        ]
+      }
+    }
+  ]
+}
