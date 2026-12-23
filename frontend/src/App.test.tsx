@@ -4,13 +4,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 
 afterEach(() => {
-  cleanup();
+  cleanup(); // remove the rendered page (by hand, since Vitest globals are off)
   vi.unstubAllGlobals();
 });
 
 // MemoryRouter stands in for the browser's address bar, so a test can open any URL.
 function openAt(url: string) {
-  render(
+  return render(
     <MemoryRouter initialEntries={[url]}>
       <App />
     </MemoryRouter>,
@@ -44,6 +44,19 @@ it("the home page says so when nothing answers at all", async () => {
   openAt("/");
 
   expect(await screen.findByText("Backend unreachable: Failed to fetch")).toBeTruthy();
+});
+
+it("leaving the page before the backend answers cancels the request", () => {
+  const neverAnswers = vi.fn().mockReturnValue(new Promise(() => {}));
+  vi.stubGlobal("fetch", neverAnswers);
+
+  const page = openAt("/");
+  const { signal } = neverAnswers.mock.calls[0][1] as RequestInit;
+  expect(signal?.aborted).toBe(false);
+
+  page.unmount();
+
+  expect(signal?.aborted).toBe(true);
 });
 
 it("an unknown URL shows the not-found page inside the app's layout", () => {
