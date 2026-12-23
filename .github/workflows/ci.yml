@@ -100,7 +100,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install the backend
+        run: pip install -e backend
       - name: Run the placeholder eval (fails the build on a regression)
-        run: |
-          pip install -e backend
-          cd backend && python -m app.evals placeholder
+        run: cd backend && python -m app.evals placeholder
+      - name: Check the test courses' answer key (fails the build on a broken course)
+        run: cd backend && python -m app.evals test-courses
