@@ -19,6 +19,13 @@
             "args": ["check", "${tool_input.file_path}"],
             "timeout": 30,
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(*.ts)|Edit(*.tsx)|Edit(*.css)|Write(*.ts)|Write(*.tsx)|Write(*.css)",
+            "command": "f=$(jq -r '.tool_input.file_path') && cd \"$CLAUDE_PROJECT_DIR/frontend\" && node_modules/.bin/biome check --write --no-errors-on-unmatched \"$f\"",
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       }
