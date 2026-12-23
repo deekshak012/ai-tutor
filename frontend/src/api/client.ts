@@ -19,8 +19,9 @@ export class ApiError extends Error {
 /**
  * GET a backend path, such as "/health", and return its JSON body.
  *
- * The body is trusted to have type T, not checked. A network failure (backend down)
- * rejects with the browser's own error; an error status throws an ApiError.
+ * The body is trusted to have type T, not checked. An error status throws an ApiError;
+ * that includes a stopped backend in development, where Vite's proxy answers 502 itself.
+ * If nothing answers at all, fetch rejects with the browser's own error.
  */
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {

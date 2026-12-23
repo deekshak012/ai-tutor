@@ -28,7 +28,17 @@ it("the home page asks the backend's health endpoint and shows it's up", async (
   expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.anything());
 });
 
-it("the home page says so when the backend can't be reached", async () => {
+it("the home page says so when the backend is down (the dev proxy answers 502)", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 502 })));
+
+  openAt("/");
+
+  expect(
+    await screen.findByText("Backend unreachable: GET /health failed with status 502"),
+  ).toBeTruthy();
+});
+
+it("the home page says so when nothing answers at all", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
   openAt("/");

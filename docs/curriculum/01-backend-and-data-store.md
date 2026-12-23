@@ -42,7 +42,7 @@ The `/health` endpoint answers "I'm alive" without touching the database. That w
 
 - [docker-compose.yml](../../docker-compose.yml): starts the `db` and `api` containers. The `healthcheck` on `db` and `condition: service_healthy` on `api` are the "wait until Postgres is ready" step.
 - [backend/Dockerfile](../../backend/Dockerfile): builds the `api` image. Its [last line](../../backend/Dockerfile#L14) runs the migrations and then starts the web server, in that order.
-- [backend/app/main.py](../../backend/app/main.py): the FastAPI app and the [`/health` route](../../backend/app/main.py#L6). That's the only route so far.
+- [backend/app/main.py](../../backend/app/main.py): the FastAPI app and the [`/health` route](../../backend/app/main.py#L10). That's the only route so far.
 - [backend/app/config.py](../../backend/app/config.py): settings such as the database URL, read from environment variables or a `.env` file.
 - [backend/app/db.py](../../backend/app/db.py): the database connection ([`make_engine`](../../backend/app/db.py#L11)) and [`SessionLocal`](../../backend/app/db.py#L16), which hands out a session per request. No route uses it yet; the first routes that need data will.
 - [backend/migrations/versions/0001_enable_pgvector.py](../../backend/migrations/versions/0001_enable_pgvector.py): the first migration. All it does is switch on the `vector` extension.

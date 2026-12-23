@@ -88,7 +88,7 @@ Every PR that touches code ships its explanation in the same PR — no exception
 ## Hooks
 
 - `PostToolUse` on `Edit`/`Write`, filtered to `*.py` files via the hook's `if` field: runs `ruff format` then `ruff check` on the touched file. Configured in `.claude/settings.json`. Non-blocking (`onFailure: continue`) — it won't stop an edit, and no test suites run on every edit.
-- The frontend equivalent: `PostToolUse` on `Edit`/`Write`, filtered to `*.ts`, `*.tsx` and `*.css` files: runs `biome check --write` (format, lint fixes, import order) on the touched file from `frontend/`. Also non-blocking.
+- The frontend equivalent: `PostToolUse` on `Edit`/`Write`, filtered to `*.ts`, `*.tsx` and `*.css` files: runs `biome check --write` (format, lint fixes, import order) on the touched file from `frontend/`. Also non-blocking; it needs `jq` and an installed `frontend/node_modules`.
 
 ## Worktrees
 

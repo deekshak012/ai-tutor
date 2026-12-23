@@ -33,3 +33,7 @@ Standalone explainers for concepts used in the curriculum, created on demand by 
 - [Gold datasets](gold-datasets.md) — small, curated inputs with trusted expected outputs.
 - [Fact-check design](fact-check-design.md) — self-contained claims with known verdicts, tagged to a topic.
 - [Subject profiles](subject-profiles.md) — the kind of material a subject mostly consists of (text, visual, math, …).
+
+## Frontend (M06)
+- [Vite + React app structure](vite-react-app-structure.md) — entry point, components, routes and layout routes, dev/build/preview.
+- [API client](api-client.md) — one module for every backend call: relative base URL, the dev proxy, errors, cancellation.

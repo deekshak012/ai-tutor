@@ -12,7 +12,7 @@ Each module maps to a GitHub issue. The deliverable is the component's code plus
 - ◻️ ✅ **M05** — Test courses & fact checks ([#5](https://github.com/deekshak012/ai-tutor/issues/5)) → `05-test-courses-and-fact-checks.md`
 
 ## Part 2 — Courses & planning
-- ◻️ **M06** — Frontend shell ([#6](https://github.com/deekshak012/ai-tutor/issues/6)) → `06-frontend-shell.md`
+- ◻️ ✅ **M06** — Frontend shell ([#6](https://github.com/deekshak012/ai-tutor/issues/6)) → `06-frontend-shell.md`
 - ◻️ **M07** — Course data model + API ([#8](https://github.com/deekshak012/ai-tutor/issues/8)) → `07-course-model.md`
 - ◻️ **M08** — Course creation UI ([#9](https://github.com/deekshak012/ai-tutor/issues/9)) → `08-course-creation-flow.md`
 - 🔵 **M09** — Course Planner agent ([#10](https://github.com/deekshak012/ai-tutor/issues/10)) → `09-course-planner-agent.md`
