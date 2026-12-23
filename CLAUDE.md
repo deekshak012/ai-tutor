@@ -20,7 +20,7 @@ A generic, course-based AI tutor: slides, chat, voice, exercises, and homework f
 - Frontend: React + TypeScript (Vite)
 - Model calls: direct API calls through the internal gateway module — no agent frameworks at first ([ADR 0003](docs/decisions/0003-no-agent-frameworks-at-first.md))
 - Tracing, prompt versioning, evals: Langfuse
-- Testing/lint: pytest, ruff (+ frontend equivalent once the frontend exists)
+- Testing/lint: pytest, ruff for the backend; Vitest, Biome for the frontend (Node version pinned in `frontend/.nvmrc`)
 - Containers: Docker
 
 ## Repo layout
@@ -31,7 +31,7 @@ backend/
   migrations/              Alembic migrations
   tests/                   pytest
 docker-compose.yml         api + Postgres/pgvector for local dev
-frontend/                  (not created yet) React + TypeScript
+frontend/                  React + TypeScript (Vite): src/ (api/, components/, pages/), tests beside the code
 docs/
   product-spec.md, release-plan.md
   architecture/overview.md
@@ -88,7 +88,7 @@ Every PR that touches code ships its explanation in the same PR — no exception
 ## Hooks
 
 - `PostToolUse` on `Edit`/`Write`, filtered to `*.py` files via the hook's `if` field: runs `ruff format` then `ruff check` on the touched file. Configured in `.claude/settings.json`. Non-blocking (`onFailure: continue`) — it won't stop an edit, and no test suites run on every edit.
-- Add the frontend equivalent (eslint/prettier or biome) once the frontend exists.
+- The frontend equivalent: `PostToolUse` on `Edit`/`Write`, filtered to `*.ts`, `*.tsx`, `*.css`, `*.json` and `*.html` files under `frontend/`: runs `biome check --write` (format, lint fixes, import order) on the touched file. Also non-blocking; it needs `jq` and an installed `frontend/node_modules`.
 
 ## Worktrees
 

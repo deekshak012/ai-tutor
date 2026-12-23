@@ -19,6 +19,13 @@
             "args": ["check", "${tool_input.file_path}"],
             "timeout": 30,
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Edit(*.ts)|Edit(*.tsx)|Edit(*.css)|Edit(*.json)|Edit(*.html)|Write(*.ts)|Write(*.tsx)|Write(*.css)|Write(*.json)|Write(*.html)",
+            "command": "f=$(jq -r '.tool_input.file_path') && case \"$f\" in \"$CLAUDE_PROJECT_DIR\"/frontend/*) cd \"$CLAUDE_PROJECT_DIR/frontend\" && node_modules/.bin/biome check --write --no-errors-on-unmatched \"$f\" ;; esac",
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       }

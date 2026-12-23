@@ -1,6 +1,6 @@
 # M05 — Test courses & fact checks
 
-Part 1 · Issue [#5](https://github.com/deekshak012/ai-tutor/issues/5) · **Status: built** · ~5 min read · Read first: [M04](04-eval-runner.md) · Next: M06 — Frontend shell
+Part 1 · Issue [#5](https://github.com/deekshak012/ai-tutor/issues/5) · **Status: built** · ~5 min read · Read first: [M04](04-eval-runner.md) · Next: [M06 — Frontend shell](06-frontend-shell.md)
 
 **In one line:** three test courses, each pairing what a learner would type with an answer key (subject profiles, expected topics, true/false fact checks), stored as a dataset the eval runner checks on every PR.
 

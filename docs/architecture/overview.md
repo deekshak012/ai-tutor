@@ -104,4 +104,5 @@ flowchart LR
 - Evals are a cross-cut owned by the eval runner (`backend/app/evals`): each workflow declares its input and output as models, and CI runs `python -m app.evals <suite>`, failing the build when a score drops below its minimum ([M04](../curriculum/04-eval-runner.md)).
 - Schema changes go through Alembic migrations. For local dev they run when the API container starts. PLAT-04 will move them to a deploy step.
 - `/health` is a liveness probe only. It doesn't check the database.
+- The web app (`frontend/`) isn't in Compose. In development it runs on Vite's server (port 5173, or 4173 for `vite preview`), which forwards `/api/...` to the api on :8000 with the `/api` prefix removed, so the browser sees one origin and the backend needs no CORS ([M06](../curriculum/06-frontend-shell.md)). Production hosting isn't decided.
 - CI runs the same `pgvector/pgvector:pg16` image as a service container, so the migration tests run against real Postgres.
